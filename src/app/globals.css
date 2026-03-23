@@ -10,6 +10,13 @@
   /* Toast colors */
   --toast-bg: #fff;
   --toast-text: #363636;
+  --toast-border: #e5e7eb;
+  --toast-success-bg: #ecfdf5;
+  --toast-success-text: #065f46;
+  --toast-success-border: #10b981;
+  --toast-error-bg: #fef2f2;
+  --toast-error-text: #991b1b;
+  --toast-error-border: #ef4444;
 }
 
 .dark {
@@ -20,6 +27,13 @@
   /* Toast colors for dark mode */
   --toast-bg: #1f2937;
   --toast-text: #f3f4f6;
+  --toast-border: #374151;
+  --toast-success-bg: #022c22;
+  --toast-success-text: #a7f3d0;
+  --toast-success-border: #34d399;
+  --toast-error-bg: #450a0a;
+  --toast-error-text: #fecaca;
+  --toast-error-border: #f87171;
 }
 
 body {
