@@ -17,6 +17,42 @@
   --toast-error-bg: #fef2f2;
   --toast-error-text: #991b1b;
   --toast-error-border: #ef4444;
+
+  /* Analytics colors */
+  --analytics-blue-from: #eff6ff;
+  --analytics-blue-to: #dbeafe;
+  --analytics-blue-border: #bfdbfe;
+  --analytics-blue-accent: #2563eb;
+
+  --analytics-green-from: #ecfdf5;
+  --analytics-green-to: #dcfce7;
+  --analytics-green-border: #bbf7d0;
+  --analytics-green-accent: #16a34a;
+
+  --analytics-purple-from: #f5f3ff;
+  --analytics-purple-to: #ede9fe;
+  --analytics-purple-border: #ddd6fe;
+  --analytics-purple-accent: #7c3aed;
+
+  --analytics-insight-from: #fffbeb;
+  --analytics-insight-to: #fff7ed;
+  --analytics-insight-border: #fdba74;
+
+  --analytics-note-bg: #eff6ff;
+  --analytics-note-border: #bfdbfe;
+
+  /* Premium guard colors */
+  --premium-surface-from: #fffbeb;
+  --premium-surface-to: #fff7ed;
+  --premium-surface-border: #fdba74;
+  --premium-icon-from: #facc15;
+  --premium-icon-to: #f97316;
+  --premium-cta-from: #f59e0b;
+  --premium-cta-to: #f97316;
+  --premium-divider: #fdba74;
+  --premium-card-bg: #ffffff;
+  --premium-card-border: #fed7aa;
+  --premium-note: #78716c;
 }
 
 .dark {
@@ -34,6 +70,42 @@
   --toast-error-bg: #450a0a;
   --toast-error-text: #fecaca;
   --toast-error-border: #f87171;
+
+  /* Analytics colors for dark mode */
+  --analytics-blue-from: #172554;
+  --analytics-blue-to: #1e3a8a;
+  --analytics-blue-border: #1d4ed8;
+  --analytics-blue-accent: #93c5fd;
+
+  --analytics-green-from: #052e16;
+  --analytics-green-to: #14532d;
+  --analytics-green-border: #15803d;
+  --analytics-green-accent: #86efac;
+
+  --analytics-purple-from: #2e1065;
+  --analytics-purple-to: #4c1d95;
+  --analytics-purple-border: #6d28d9;
+  --analytics-purple-accent: #c4b5fd;
+
+  --analytics-insight-from: #451a03;
+  --analytics-insight-to: #431407;
+  --analytics-insight-border: #c2410c;
+
+  --analytics-note-bg: #1e3a8a;
+  --analytics-note-border: #2563eb;
+
+  /* Premium guard colors for dark mode */
+  --premium-surface-from: #451a03;
+  --premium-surface-to: #431407;
+  --premium-surface-border: #c2410c;
+  --premium-icon-from: #f59e0b;
+  --premium-icon-to: #ea580c;
+  --premium-cta-from: #f59e0b;
+  --premium-cta-to: #ea580c;
+  --premium-divider: #9a3412;
+  --premium-card-bg: #1f2937;
+  --premium-card-border: #374151;
+  --premium-note: #d1d5db;
 }
 
 body {
@@ -49,5 +121,70 @@ body {
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+}
+
+@layer components {
+  .analytics-surface-blue {
+    background: linear-gradient(to bottom right, var(--analytics-blue-from), var(--analytics-blue-to));
+    border: 1px solid var(--analytics-blue-border);
+  }
+
+  .analytics-surface-green {
+    background: linear-gradient(to bottom right, var(--analytics-green-from), var(--analytics-green-to));
+    border: 1px solid var(--analytics-green-border);
+  }
+
+  .analytics-surface-purple {
+    background: linear-gradient(to bottom right, var(--analytics-purple-from), var(--analytics-purple-to));
+    border: 1px solid var(--analytics-purple-border);
+  }
+
+  .analytics-surface-insight {
+    background: linear-gradient(to right, var(--analytics-insight-from), var(--analytics-insight-to));
+    border: 2px solid var(--analytics-insight-border);
+  }
+
+  .analytics-note {
+    background: var(--analytics-note-bg);
+    border: 1px solid var(--analytics-note-border);
+  }
+
+  .analytics-accent-blue {
+    color: var(--analytics-blue-accent);
+  }
+
+  .analytics-accent-green {
+    color: var(--analytics-green-accent);
+  }
+
+  .analytics-accent-purple {
+    color: var(--analytics-purple-accent);
+  }
+
+  .premium-guard-surface {
+    background: linear-gradient(to bottom right, var(--premium-surface-from), var(--premium-surface-to));
+    border: 2px solid var(--premium-surface-border);
+  }
+
+  .premium-guard-icon {
+    background: linear-gradient(to bottom right, var(--premium-icon-from), var(--premium-icon-to));
+  }
+
+  .premium-guard-cta {
+    background: linear-gradient(to right, var(--premium-cta-from), var(--premium-cta-to));
+  }
+
+  .premium-guard-divider {
+    border-color: var(--premium-divider);
+  }
+
+  .premium-guard-card {
+    background: var(--premium-card-bg);
+    border: 1px solid var(--premium-card-border);
+  }
+
+  .premium-guard-note {
+    color: var(--premium-note);
   }
 }

@@ -14,7 +14,7 @@ export default function AnalyticsPage() {
             {/* Header */}
             <div className="mb-8">
               <h1 className="text-4xl font-bold text-gray-800 dark:text-white mb-2 flex items-center gap-3">
-                <FaChartBar className="text-blue-600" />
+                <FaChartBar className="analytics-accent-blue" />
                 Analytics Premium
               </h1>
               <p className="text-gray-600 dark:text-gray-300 text-lg">
@@ -24,30 +24,30 @@ export default function AnalyticsPage() {
 
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-              <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-6 border border-blue-200">
+              <div className="analytics-surface-blue rounded-xl p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-semibold text-gray-800 dark:text-white">Appartements vus</h3>
-                  <FaChartLine className="text-3xl text-blue-600" />
+                  <FaChartLine className="text-3xl analytics-accent-blue" />
                 </div>
-                <p className="text-4xl font-bold text-blue-600 mb-2">12</p>
+                <p className="text-4xl font-bold analytics-accent-blue mb-2">12</p>
                 <p className="text-sm text-gray-600 dark:text-gray-300">+3 ce mois-ci</p>
               </div>
 
-              <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-6 border border-green-200">
+              <div className="analytics-surface-green rounded-xl p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-semibold text-gray-800 dark:text-white">Prix moyen observé</h3>
-                  <FaChartPie className="text-3xl text-green-600" />
+                  <FaChartPie className="text-3xl analytics-accent-green" />
                 </div>
-                <p className="text-4xl font-bold text-green-600 mb-2">1 245€</p>
+                <p className="text-4xl font-bold analytics-accent-green mb-2">1 245€</p>
                 <p className="text-sm text-gray-600 dark:text-gray-300">Pour 52m² en moyenne</p>
               </div>
 
-              <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-6 border border-purple-200">
+              <div className="analytics-surface-purple rounded-xl p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-semibold text-gray-800 dark:text-white">Meilleur rapport</h3>
-                  <FaTrophy className="text-3xl text-purple-600" />
+                  <FaTrophy className="text-3xl analytics-accent-purple" />
                 </div>
-                <p className="text-4xl font-bold text-purple-600 mb-2">23€/m²</p>
+                <p className="text-4xl font-bold analytics-accent-purple mb-2">23€/m²</p>
                 <p className="text-sm text-gray-600 dark:text-gray-300">Appartement rue de la Paix</p>
               </div>
             </div>
@@ -59,9 +59,9 @@ export default function AnalyticsPage() {
                 <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-4">
                   📊 Évolution de vos recherches
                 </h3>
-                <div className="h-64 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg flex items-center justify-center border border-blue-200">
+                <div className="h-64 analytics-surface-blue rounded-lg flex items-center justify-center">
                   <div className="text-center">
-                    <FaChartLine className="text-6xl text-blue-400 mb-4 mx-auto" />
+                    <FaChartLine className="text-6xl analytics-accent-blue mb-4 mx-auto" />
                     <p className="text-gray-600 dark:text-gray-300">Graphique d'évolution temporelle</p>
                     <p className="text-sm text-gray-500 mt-2">
                       (Intégration Chart.js à venir)
@@ -75,9 +75,9 @@ export default function AnalyticsPage() {
                 <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-4">
                   🏘️ Répartition par quartier
                 </h3>
-                <div className="h-64 bg-gradient-to-br from-green-50 to-green-100 rounded-lg flex items-center justify-center border border-green-200">
+                <div className="h-64 analytics-surface-green rounded-lg flex items-center justify-center">
                   <div className="text-center">
-                    <FaChartPie className="text-6xl text-green-400 mb-4 mx-auto" />
+                    <FaChartPie className="text-6xl analytics-accent-green mb-4 mx-auto" />
                     <p className="text-gray-600 dark:text-gray-300">Graphique en camembert</p>
                     <p className="text-sm text-gray-500 mt-2">
                       (Intégration Chart.js à venir)
@@ -88,7 +88,7 @@ export default function AnalyticsPage() {
             </div>
 
             {/* Insights */}
-            <div className="mt-8 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-xl p-6 border-2 border-orange-200">
+            <div className="mt-8 analytics-surface-insight rounded-xl p-6">
               <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">
                 💡 Insights personnalisés
               </h3>
@@ -125,7 +125,7 @@ export default function AnalyticsPage() {
 
             {/* Note de développement */}
             <div className="mt-8 text-center">
-              <p className="text-sm text-gray-500 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 rounded-lg p-4 inline-block">
+              <p className="text-sm text-gray-600 dark:text-gray-200 analytics-note rounded-lg p-4 inline-block">
                 🚧 <strong>Page de démonstration</strong> : Les graphiques et analytics réels seront ajoutés progressivement.
                 <br />
                 Cette page est accessible uniquement aux utilisateurs Premium et Pro.
