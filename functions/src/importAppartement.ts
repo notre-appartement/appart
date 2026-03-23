@@ -1,10 +1,12 @@
 import {onRequest} from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
+import {getApps, initializeApp} from "firebase-admin/app";
 import {getAuth} from "firebase-admin/auth";
+import {getStorage} from "firebase-admin/storage";
 import puppeteerBase from "puppeteer";
 import {addExtra} from "puppeteer-extra";
 import StealthPlugin from "puppeteer-extra-plugin-stealth";
-import * as os from "os";
+import chromium from "@sparticuz/chromium";
 import {parseLeBonCoinFromDOM} from "./parsers/leboncoin";
 
 // Utiliser puppeteer avec puppeteer-extra pour les plugins
@@ -13,6 +15,10 @@ const puppeteer = addExtra(puppeteerBase);
 // eslint-disable-next-line new-cap
 puppeteer.use(StealthPlugin());
 
+if (!getApps().length) {
+  initializeApp();
+}
+
 /**
  * Helper pour attendre un délai (remplace waitForTimeout supprimé dans Puppeteer 24+)
  * @param {number} ms - Nombre de millisecondes à attendre
@@ -20,6 +26,19 @@ puppeteer.use(StealthPlugin());
  */
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * Construit une URL de console GCS sans signature IAM.
+ * @param {string} bucketName
+ * @param {string} objectPath
+ * @return {string}
+ */
+function buildGcsConsoleUrl(bucketName: string, objectPath: string): string {
+  const projectId = process.env.GCLOUD_PROJECT || process.env.GOOGLE_CLOUD_PROJECT || "";
+  const encodedObjectPath = encodeURIComponent(objectPath);
+  return "https://console.cloud.google.com/storage/browser/_details/" +
+    `${bucketName}/${encodedObjectPath}?project=${encodeURIComponent(projectId)}`;
 }
 
 interface ImportRequest {
@@ -165,12 +184,29 @@ export const importAppartement = onRequest(
         ],
       };
 
-      // En production, utiliser le Chromium système de Firebase Functions
-      // Cela évite d'avoir à télécharger Chromium pendant le build
+      // En production, utiliser Chromium packagé pour environnement serverless
+      // (évite la dépendance à un binaire système qui peut manquer).
       if (!isLocal) {
-        launchOptions.executablePath = process.env.PUPPETEER_EXECUTABLE_PATH ||
-                                        process.env.CHROME_BIN ||
-                                        "/usr/bin/google-chrome-stable";
+        const executablePath = process.env.PUPPETEER_EXECUTABLE_PATH ||
+          process.env.CHROME_BIN ||
+          await chromium.executablePath();
+
+        if (!executablePath) {
+          logger.error(
+            "Aucun binaire Chromium trouvé pour Puppeteer. " +
+            "Installez @sparticuz/chromium ou définissez PUPPETEER_EXECUTABLE_PATH/CHROME_BIN."
+          );
+          res.status(500).json({
+            success: false,
+            error: "Browser introuvable sur Cloud Functions. " +
+              "Installez @sparticuz/chromium ou définissez PUPPETEER_EXECUTABLE_PATH/CHROME_BIN.",
+          });
+          return;
+        }
+
+        launchOptions.args = [...(chromium.args || []), ...(launchOptions.args || [])];
+        launchOptions.executablePath = executablePath;
+        launchOptions.headless = chromium.headless;
       }
       // En local, puppeteer utilisera le Chromium qu'il a téléchargé
 
@@ -239,21 +275,34 @@ export const importAppartement = onRequest(
 
       // Prendre une capture d'écran pour déboguer
       try {
-        // Utiliser un chemin compatible Windows/Linux
-        const tmpDir = os.tmpdir();
         const timestamp = Date.now();
-        const screenshotPath = `${tmpDir}/leboncoin-${timestamp}.png`;
+        const bucket = getStorage().bucket();
+        const screenshotPath = `debug-screenshots/${siteType}/leboncoin-${timestamp}.png`;
+        const viewportPath = `debug-screenshots/${siteType}/leboncoin-viewport-${timestamp}.png`;
 
-        await page.screenshot({path: screenshotPath, fullPage: true});
-        logger.info(`Capture d'écran sauvegardée: ${screenshotPath}`);
+        const fullPageShot = await page.screenshot({fullPage: true, type: "png"});
+        await bucket.file(screenshotPath).save(Buffer.from(fullPageShot as Uint8Array), {
+          contentType: "image/png",
+          metadata: {
+            cacheControl: "private, max-age=3600",
+          },
+        });
+        logger.info(`Capture d'écran uploadée: gs://${bucket.name}/${screenshotPath}`);
+        logger.info(`Capture d'écran Console URL: ${buildGcsConsoleUrl(bucket.name, screenshotPath)}`);
 
         // Prendre aussi une capture de la viewport
-        const viewportPath = `${tmpDir}/leboncoin-viewport-${timestamp}.png`;
-        await page.screenshot({path: viewportPath, fullPage: false});
-        logger.info(`Capture viewport sauvegardée: ${viewportPath}`);
+        const viewportShot = await page.screenshot({fullPage: false, type: "png"});
+        await bucket.file(viewportPath).save(Buffer.from(viewportShot as Uint8Array), {
+          contentType: "image/png",
+          metadata: {
+            cacheControl: "private, max-age=3600",
+          },
+        });
+        logger.info(`Capture viewport uploadée: gs://${bucket.name}/${viewportPath}`);
+        logger.info(`Capture viewport Console URL: ${buildGcsConsoleUrl(bucket.name, viewportPath)}`);
       } catch (screenshotError: unknown) {
         const msg = screenshotError instanceof Error ? screenshotError.message : String(screenshotError);
-        logger.warn(`Impossible de prendre une capture d'écran: ${msg}`);
+        logger.warn(`Impossible de prendre/uploader une capture d'écran: ${msg}`);
       }
 
       // Vérifier si on est sur une page de captcha ou d'erreur
@@ -286,14 +335,21 @@ export const importAppartement = onRequest(
 
         // Prendre une capture d'écran du captcha pour déboguer
         try {
-          const tmpDir = os.tmpdir();
           const timestamp = Date.now();
-          const captchaScreenshot = `${tmpDir}/captcha-${timestamp}.png`;
-          await page.screenshot({path: captchaScreenshot, fullPage: true});
-          logger.info(`Capture d'écran du captcha sauvegardée: ${captchaScreenshot}`);
+          const bucket = getStorage().bucket();
+          const captchaPath = `debug-screenshots/${siteType}/captcha-${timestamp}.png`;
+          const captchaShot = await page.screenshot({fullPage: true, type: "png"});
+          await bucket.file(captchaPath).save(Buffer.from(captchaShot as Uint8Array), {
+            contentType: "image/png",
+            metadata: {
+              cacheControl: "private, max-age=3600",
+            },
+          });
+          logger.info(`Capture captcha uploadée: gs://${bucket.name}/${captchaPath}`);
+          logger.info(`Capture captcha Console URL: ${buildGcsConsoleUrl(bucket.name, captchaPath)}`);
         } catch (screenshotError: unknown) {
           const msg = screenshotError instanceof Error ? screenshotError.message : String(screenshotError);
-          logger.warn(`Impossible de prendre une capture du captcha: ${msg}`);
+          logger.warn(`Impossible de prendre/uploader une capture du captcha: ${msg}`);
         }
 
         res.status(400).json({

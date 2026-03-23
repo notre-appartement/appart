@@ -14,8 +14,10 @@ const functionsDir = process.env.RESOURCE_DIR || path.join(__dirname, "..");
 console.log(`🔨 Compilation TypeScript dans ${functionsDir}...`);
 
 try {
-  // Exécuter npm run build dans le répertoire des functions
-  execSync("npm run build", {
+  // Éviter l'exécution de `npm` sur Windows (policies / ENOENT).
+  // Lance directement `tsc` depuis node_modules.
+  const tscPath = path.join(functionsDir, "node_modules", "typescript", "bin", "tsc");
+  execSync(`node "${tscPath}" -p tsconfig.json`, {
     cwd: functionsDir,
     stdio: "inherit",
     shell: true,

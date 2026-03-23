@@ -4,6 +4,9 @@
 
 if (process.env.FUNCTION_TARGET || process.env.K_SERVICE) {
   // En production Firebase Functions, sauter le téléchargement
-  process.env.PUPPETEER_SKIP_DOWNLOAD = "true";
+  // Ne pas écraser si déjà défini manuellement (utile en fallback)
+  if (process.env.PUPPETEER_SKIP_DOWNLOAD === undefined) {
+    process.env.PUPPETEER_SKIP_DOWNLOAD = "true";
+  }
   console.log("Firebase Functions détecté - PUPPETEER_SKIP_DOWNLOAD activé");
 }

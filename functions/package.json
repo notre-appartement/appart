@@ -17,6 +17,7 @@
   },
   "main": "lib/index.js",
   "dependencies": {
+    "@sparticuz/chromium": "^126.0.0",
     "cheerio": "^1.0.0-rc.12",
     "firebase-admin": "^13.6.0",
     "firebase-functions": "^7.0.0",
