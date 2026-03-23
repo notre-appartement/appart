@@ -310,23 +310,44 @@ export const importAppartement = onRequest(
       const currentPageTitle = await page.title();
       const currentPageUrl = page.url();
 
-      // Détecter différents types de captcha LeBonCoin
-      const captchaIndicators = [
-        "Verification Required",
-        "On s'assure qu'on s'adresse bien à vous",
-        "Faites glisser vers la droite",
-        "robot est sur le même réseau",
+      const normalizeText = (s: string) =>
+        s
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/\p{Diacritic}/gu, "");
+
+      const normalizedBody = normalizeText(bodyText);
+      const normalizedTitle = normalizeText(currentPageTitle);
+      const normalizedUrl = normalizeText(currentPageUrl);
+
+      // Détecter différents types de captcha / blocage LeBonCoin
+      const blockIndicators = [
+        // English
+        "verification required",
+        "slide right to secure",
         "captcha",
-        "bloqué",
-        "Slide right to secure",
-        "Pourquoi cette vérification",
+        "blocked",
+        "temporarily restricted",
+        // French (accents ignorés via normalizeText)
+        "on s'assure qu'on s'adresse bien a vous",
+        "faites glisser vers la droite",
+        "robot est sur le meme reseau",
+        "pourquoi cette verification",
         "quelque chose dans le comportement du navigateur",
-        "surfez et cliquez à une vitesse surhumaine",
-        "un robot est sur le même réseau",
+        "surfez et cliquez a une vitesse surhumaine",
+        "un robot est sur le meme reseau",
+        "pourquoi ce blocage",
+        "acces temporairement restreint",
+        "access temporairement restreint",
+        "acces restreint",
+        "bloque",
+        "bloqué",
       ];
 
-      const hasCaptcha = captchaIndicators.some((indicator) =>
-        bodyText.includes(indicator) || currentPageTitle.includes(indicator)
+      const hasCaptcha = blockIndicators.some((indicator) =>
+        normalizedBody.includes(indicator) ||
+        normalizedTitle.includes(indicator) ||
+        normalizedUrl.includes(indicator)
       );
 
       if (hasCaptcha) {
@@ -597,6 +618,29 @@ export const importAppartement = onRequest(
         res.status(500).json({
           success: false,
           error: "Impossible d'extraire les données de la page",
+        });
+        return;
+      }
+
+      // Si on a une extraction "vide" (cas typique quand LeBonCoin sert une page de blocage),
+      // on bascule en mode saisie manuelle plutôt que de créer un appartement invalide.
+      const photosCount = Array.isArray(parsedData.photos) ? parsedData.photos.length : 0;
+      const hasEmptyExtraction =
+        parsedData.prix === 0 &&
+        parsedData.surface === 0 &&
+        parsedData.pieces === 0 &&
+        photosCount === 0 &&
+        (!parsedData.adresse || parsedData.adresse.trim() === "") &&
+        (!parsedData.ville || parsedData.ville.trim() === "") &&
+        (!parsedData.description || parsedData.description.trim() === "");
+
+      if (hasEmptyExtraction) {
+        logger.warn("Extraction vide détectée (probable blocage LeBonCoin) - bascule saisie manuelle");
+        res.status(400).json({
+          success: false,
+          error: "LeBonCoin bloque le scraping (contenu inexploitable). Utilisez le formulaire manuel.",
+          requiresManualInput: true,
+          captchaDetected: true,
         });
         return;
       }
