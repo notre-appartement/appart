@@ -60,11 +60,9 @@ export default function SuccessPage() {
                   ✨ Ce qui vous attend :
                 </h2>
                 <ul className="text-left space-y-2 text-gray-700 dark:text-gray-200">
-                  <li>✅ Projets et appartements illimités</li>
-                  <li>✅ Collaboration en équipe</li>
-                  <li>✅ Statistiques avancées</li>
-                  <li>✅ Import automatique d'annonces</li>
-                  <li>✅ Support prioritaire</li>
+                  <li>✅ Appartements et emplacements illimités</li>
+                  <li>✅ Plus de projets et de membres</li>
+                  <li>✅ Statistiques du projet</li>
                 </ul>
               </div>
 
@@ -92,11 +90,7 @@ export default function SuccessPage() {
 
               <div className="mt-8 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
                 <p className="text-sm text-gray-700 dark:text-gray-200">
-                  📧 Un email de confirmation a été envoyé à votre adresse.
-                  <br />
-                  <span className="text-xs text-gray-500">
-                    (Pensez à vérifier vos spams si vous ne le recevez pas)
-                  </span>
+                  Vous pouvez gérer ou résilier votre abonnement à tout moment depuis votre profil.
                 </p>
               </div>
             </div>

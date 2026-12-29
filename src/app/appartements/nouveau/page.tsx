@@ -219,10 +219,10 @@ export default function NouvelAppartementPage() {
                   <p className="font-semibold text-gray-800 dark:text-white text-sm">♾️ Appartements illimités</p>
                 </div>
                 <div className="bg-white dark:bg-gray-800 rounded-lg p-3 shadow-sm">
-                  <p className="font-semibold text-gray-800 dark:text-white text-sm">📊 Analytics avancés</p>
+                  <p className="font-semibold text-gray-800 dark:text-white text-sm">📊 Statistiques du projet</p>
                 </div>
                 <div className="bg-white dark:bg-gray-800 rounded-lg p-3 shadow-sm">
-                  <p className="font-semibold text-gray-800 dark:text-white text-sm">💡 Stats de marché</p>
+                  <p className="font-semibold text-gray-800 dark:text-white text-sm">📍 Emplacements illimités</p>
                 </div>
               </div>
             </div>

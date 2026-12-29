@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { FaCrown, FaSpinner } from 'react-icons/fa';
 import Link from 'next/link';
 import { useSubscription } from '@/hooks/useSubscription';
+import { useProjectLimits } from '@/hooks/useProjectLimits';
+import { useProject } from '@/contexts/ProjectContext';
 import { PlanFeature } from '@/config/subscription-plans';
 
 interface PremiumGuardProps {
@@ -27,17 +29,22 @@ export default function PremiumGuard({
   const router = useRouter();
   const { hasFeature, getPlanLabel } = useSubscription();
 
-  const hasAccess = hasFeature(feature);
+  const { currentProject, loading: projectLoading } = useProject();
+  const { hasFeature: projectHasFeature, loading: limitsLoading } = useProjectLimits(currentProject);
+
+  // L'abonnement d'un membre profite à tout le projet
+  const hasAccess = hasFeature(feature) || projectHasFeature(feature);
+  const checking = !hasAccess && (projectLoading || limitsLoading);
 
   useEffect(() => {
     // Rediriger si pas d'accès et showMessage est false
-    if (!hasAccess && !showMessage) {
+    if (!checking && !hasAccess && !showMessage) {
       router.push(redirectTo);
     }
-  }, [hasAccess, showMessage, redirectTo, router]);
+  }, [checking, hasAccess, showMessage, redirectTo, router]);
 
   // Afficher un loader pendant la vérification
-  if (!hasAccess && !showMessage) {
+  if (checking || (!hasAccess && !showMessage)) {
     return (
       <div className="container mx-auto px-4 py-8 flex items-center justify-center min-h-screen">
         <div className="text-center">
@@ -66,7 +73,7 @@ export default function PremiumGuard({
 
             {/* Description */}
             <p className="text-lg text-gray-600 dark:text-gray-300 mb-8 leading-relaxed">
-              Cette page est réservée aux utilisateurs Premium et Pro.
+              Cette page est réservée aux projets dont un membre est Premium ou Pro.
               <br />
               Votre plan actuel : <strong>{getPlanLabel()}</strong>
             </p>
@@ -94,16 +101,16 @@ export default function PremiumGuard({
               </p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
                 <div className="premium-guard-card rounded-lg p-4 shadow-sm">
-                  <p className="font-semibold text-gray-800 dark:text-white mb-1">📊 Analytics</p>
-                  <p className="text-xs text-gray-600 dark:text-gray-300">Statistiques avancées sur vos recherches</p>
+                  <p className="font-semibold text-gray-800 dark:text-white mb-1">📊 Statistiques</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300">Loyers, prix au m² et budget de votre projet</p>
                 </div>
                 <div className="premium-guard-card rounded-lg p-4 shadow-sm">
-                  <p className="font-semibold text-gray-800 dark:text-white mb-1">💡 Stats Marché</p>
-                  <p className="text-xs text-gray-600 dark:text-gray-300">Prix moyens par quartier en temps réel</p>
+                  <p className="font-semibold text-gray-800 dark:text-white mb-1">🏠 Sans limite</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300">Appartements et emplacements illimités</p>
                 </div>
                 <div className="premium-guard-card rounded-lg p-4 shadow-sm">
-                  <p className="font-semibold text-gray-800 dark:text-white mb-1">📄 Export PDF</p>
-                  <p className="text-xs text-gray-600 dark:text-gray-300">Rapports professionnels à partager</p>
+                  <p className="font-semibold text-gray-800 dark:text-white mb-1">👥 À plusieurs</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300">3 projets et 20 membres par projet</p>
                 </div>
               </div>
             </div>
