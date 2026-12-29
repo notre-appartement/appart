@@ -6,7 +6,7 @@ Une application moderne et collaborative conçue pour organiser une recherche d'
 
 ### 🔐 Sécurité & Collaboration
 *   **Authentification sécurisée** : Connexion via Google ou Email/Mot de passe via Firebase Auth.
-*   **Liste blanche** : Seuls les utilisateurs autorisés (Aymeric & Sarah) peuvent accéder aux données.
+*   **Données protégées** : Seuls les membres d'un projet peuvent accéder à ses données.
 *   **Synchronisation temps réel** : Les modifications apportées par l'un sont instantanément visibles par l'autre grâce à Firestore.
 
 ### 🏢 Gestion des Appartements
@@ -74,9 +74,13 @@ Une application moderne et collaborative conçue pour organiser une recherche d'
 ### Développement & Déploiement
 *   `npm run dev` : Lancer le serveur local sur `localhost:3000`.
 *   `npm run build` : Compiler pour la production.
-*   `npm run deploy` : Déployer sur GitHub Pages (via `gh-pages`).
+*   Déploiement : Vercel met en ligne chaque envoi sur `main`.
 
-### Tests des règles Firebase
+### Tests
+GitHub lance le build et tous les tests à chaque envoi (`.github/workflows/tests.yml`).
+
+`npm run test:unit` : tests unitaires (Node.js 22.18 ou plus).
+
 Les règles Firestore et Storage sont testées dans l'émulateur, sans accès à la production. Prérequis : Java 21 ou plus et [Firebase CLI](https://firebase.google.com/docs/cli).
 ```bash
 npm --prefix tests/rules ci   # la première fois
