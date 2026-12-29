@@ -3,13 +3,14 @@ import { Timestamp } from 'firebase-admin/firestore';
 import { adminDb } from '@/lib/firebase-admin';
 import { authenticate } from '@/lib/api-auth';
 
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const user = await authenticate(req);
   if (!user) return NextResponse.json({ error: 'Non authentifié' }, { status: 401 });
 
   try {
     const left = await adminDb.runTransaction(async (tx) => {
-      const ref = adminDb.collection('projets').doc(params.id);
+      const ref = adminDb.collection('projets').doc(id);
       const projet = (await tx.get(ref)).data();
       if (!projet?.membresUids?.includes(user.uid)) return false;
 

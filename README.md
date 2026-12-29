@@ -41,7 +41,7 @@ Une application moderne et collaborative conçue pour organiser une recherche d'
 
 ## 🛠️ Stack Technique
 
-*   **Framework** : [Next.js 14](https://nextjs.org/) (App Router)
+*   **Framework** : [Next.js 16](https://nextjs.org/) (App Router)
 *   **Langage** : [TypeScript](https://www.typescriptlang.org/)
 *   **Styles** : [Tailwind CSS](https://tailwindcss.com/)
 *   **Base de données & Auth** : [Firebase](https://firebase.google.com/) (Firestore, Auth, Storage)
@@ -52,7 +52,7 @@ Une application moderne et collaborative conçue pour organiser une recherche d'
 ## 🚀 Installation & Configuration
 
 ### Prérequis
-*   Node.js 18.x ou supérieur
+*   Node.js 20.9 ou supérieur
 *   Un projet Firebase configuré
 
 ### Installation

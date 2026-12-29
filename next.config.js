@@ -11,21 +11,6 @@ const nextConfig = {
   // Ajoutez votre base path si vous déployez sur un sous-dossier de GitHub Pages
   // basePath: '/nom-du-repo',
   // assetPrefix: '/nom-du-repo/',
-  webpack: (config, { isServer }) => {
-    // Exclure firebase-admin du bundle client
-    if (!isServer) {
-      config.resolve.fallback = {
-        ...config.resolve.fallback,
-        'firebase-admin': false,
-      };
-    }
-    // Ignorer le dossier functions (Firebase Functions)
-    config.watchOptions = {
-      ...config.watchOptions,
-      ignored: ['**/functions/**', '**/node_modules/**'],
-    };
-    return config;
-  },
 }
 
 module.exports = nextConfig
