@@ -56,12 +56,11 @@ export default function DeleteProjectModal({
     {
       id: 'anonymize' as DeletionMode,
       title: '📊 Anonymiser les appartements',
-      description: 'Les appartements sont anonymisés et conservés pour les statistiques de marché.',
+      description: 'Les appartements sont conservés sans lien avec vous ni avec le projet.',
       color: 'green',
       details: [
-        '📈 Contribue aux statistiques de marché',
+        '🏠 Adresse, prix et surface conservés',
         '🔒 Données personnelles supprimées',
-        '💰 Aide les futurs utilisateurs (features premium)',
         '❌ Envies et emplacements supprimés',
       ]
     },

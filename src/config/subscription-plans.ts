@@ -1,7 +1,8 @@
 /**
  * Configuration des plans d'abonnement
  *
- * Définit les fonctionnalités disponibles pour chaque plan
+ * Définit les fonctionnalités disponibles pour chaque plan.
+ * N'annoncer dans featuresList que ce qui existe réellement dans l'application.
  */
 
 export const SUBSCRIPTION_PLANS = {
@@ -18,12 +19,6 @@ export const SUBSCRIPTION_PLANS = {
       maxEmplacements: 10,
       maxEnvies: -1, // Illimité
       analytics: false,
-      marketStats: false,
-      recommendations: false,
-      exportPDF: false,
-      advancedFilters: false,
-      api: false,
-      prioritySupport: false,
     },
     featuresList: [
       '1 projet actif',
@@ -34,6 +29,7 @@ export const SUBSCRIPTION_PLANS = {
       'Checklist de visite',
       'Carte interactive',
       'Comparaison d\'appartements',
+      'Import d\'annonces LeBonCoin (expérimental)',
     ]
   },
   premium: {
@@ -41,7 +37,7 @@ export const SUBSCRIPTION_PLANS = {
     name: 'Premium',
     price: 9.99,
     interval: 'month',
-    description: 'Pour une recherche optimisée avec analytics',
+    description: 'Pour une recherche à plusieurs, avec statistiques',
     stripeProductId: process.env.NEXT_PUBLIC_STRIPE_PREMIUM_PRODUCT_ID || '',
     stripePriceId: process.env.NEXT_PUBLIC_STRIPE_PREMIUM_PRICE_ID || '',
     features: {
@@ -51,23 +47,14 @@ export const SUBSCRIPTION_PLANS = {
       maxEmplacements: -1, // Illimité
       maxEnvies: -1, // Illimité
       analytics: true,
-      marketStats: true,
-      recommendations: true,
-      exportPDF: true,
-      advancedFilters: true,
-      api: false,
-      prioritySupport: false,
     },
     featuresList: [
       '🎯 Tout du plan Gratuit',
       '✨ 3 projets simultanés',
       '👥 Jusqu\'à 20 membres par projet',
       '🏠 Appartements illimités',
-      '📊 Analytics avancés',
-      '💡 Statistiques de marché',
-      '🎨 Recommandations personnalisées',
-      '📄 Export PDF des rapports',
-      '🔍 Filtres avancés',
+      '📍 Emplacements illimités',
+      '📊 Statistiques du projet',
       '🎁 Essai gratuit 14 jours',
     ]
   },
@@ -76,7 +63,7 @@ export const SUBSCRIPTION_PLANS = {
     name: 'Pro',
     price: 19.99,
     interval: 'month',
-    description: 'Pour les professionnels et power users',
+    description: 'Pour mener plusieurs recherches sans limite',
     stripeProductId: process.env.NEXT_PUBLIC_STRIPE_PRO_PRODUCT_ID || '',
     stripePriceId: process.env.NEXT_PUBLIC_STRIPE_PRO_PRICE_ID || '',
     features: {
@@ -86,22 +73,11 @@ export const SUBSCRIPTION_PLANS = {
       maxEmplacements: -1, // Illimité
       maxEnvies: -1, // Illimité
       analytics: true,
-      marketStats: true,
-      recommendations: true,
-      exportPDF: true,
-      advancedFilters: true,
-      api: true,
-      prioritySupport: true,
     },
     featuresList: [
       '🚀 Tout du plan Premium',
       '♾️ Projets illimités',
       '👥 Membres illimités',
-      '🔌 Accès API REST',
-      '🤖 Import automatique d\'annonces',
-      '📍 Intégration Street View',
-      '🧠 Machine Learning avancé',
-      '⚡ Support prioritaire',
       '🎁 Essai gratuit 14 jours',
     ]
   }

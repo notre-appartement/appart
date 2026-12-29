@@ -327,13 +327,13 @@ export default function AbonnementPage() {
               <div>
                 <h4 className="font-bold text-gray-800 dark:text-white mb-2">🎁 Comment fonctionne l'essai gratuit ?</h4>
                 <p className="text-gray-600 dark:text-gray-300 text-sm">
-                  Profitez de 14 jours d'essai gratuit sur les plans Premium et Pro. Aucune carte bancaire requise pour commencer. Vous pouvez annuler à tout moment.
+                  Profitez de 14 jours d'essai gratuit sur les plans Premium et Pro. Une carte bancaire est demandée à l'inscription, mais rien n'est débité pendant l'essai. Sans résiliation avant la fin des 14 jours, l'abonnement démarre automatiquement.
                 </p>
               </div>
               <div>
-                <h4 className="font-bold text-gray-800 dark:text-white mb-2">🔄 Puis-je changer de plan ?</h4>
+                <h4 className="font-bold text-gray-800 dark:text-white mb-2">🔄 Puis-je résilier ?</h4>
                 <p className="text-gray-600 dark:text-gray-300 text-sm">
-                  Oui, vous pouvez upgrader ou downgrader votre plan à tout moment. Les changements prennent effet immédiatement.
+                  Oui, à tout moment depuis cette page. La résiliation est immédiate : vous repassez aussitôt au plan gratuit.
                 </p>
               </div>
               <div>
@@ -356,7 +356,7 @@ export default function AbonnementPage() {
             <p className="text-sm text-gray-600 dark:text-gray-200 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-700 rounded-lg p-4 inline-block">
               🎁 <strong>14 jours d'essai gratuit</strong> sur les plans Premium et Pro !
               <br />
-              Aucune carte bancaire requise pendant la période d'essai.
+              Carte bancaire demandée, aucun débit avant la fin de l'essai.
             </p>
           </div>
         </div>

@@ -307,6 +307,12 @@ export default function ParametresProjetPage() {
                   </p>
                 </div>
 
+                {planConfig.features.analytics && (
+                  <Link href="/analytics" className="inline-block mb-4 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">
+                    📊 Voir les statistiques du projet
+                  </Link>
+                )}
+
                 {/* Limites actuelles */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
                   <div className="bg-white dark:bg-gray-800 rounded-lg p-3 text-center shadow-sm border border-gray-200 dark:border-gray-700">

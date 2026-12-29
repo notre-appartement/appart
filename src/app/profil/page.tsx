@@ -315,14 +315,12 @@ export default function ProfilPage() {
                 )}
                 <FaArrowRight className="text-sm" />
               </Link>
-              {currentPlan === 'free' && (
-                <Link
-                  href="/analytics"
-                  className="bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
-                >
-                  Voir Analytics Premium
-                </Link>
-              )}
+              <Link
+                href="/analytics"
+                className="bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
+              >
+                Voir les statistiques
+              </Link>
             </div>
 
             {currentPlan === 'free' && (

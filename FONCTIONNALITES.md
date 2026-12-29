@@ -431,7 +431,7 @@
 - [x] Plan Pro (19.99€/mois) : Tout illimité + API
 - [x] Période d'essai 14 jours gratuits
 - [x] Logique collaborative : Meilleur plan du projet s'applique à tous
-- [x] Page `/analytics` (démo Premium)
+- [x] Page `/analytics` : statistiques réelles du projet (Premium)
 - [x] **Intégration Stripe complète** 🎉
   - [x] Installation packages (@stripe/stripe-js, stripe)
   - [x] Configuration clés API (publishable & secret)
@@ -485,7 +485,7 @@
 - [ ] Machine learning pour recommandations personnalisées
 
 ### 📈 Analytics Avancés (Premium/Pro)
-- [x] Page Analytics (structure de base)
+- [x] Page Statistiques, calculée à partir des appartements du projet
 - [ ] Graphiques réels (Chart.js/Recharts)
 - [ ] Rapports personnalisés en PDF
 - [ ] Graphiques de comparaison (radar charts, histogrammes)
