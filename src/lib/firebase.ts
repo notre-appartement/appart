@@ -18,6 +18,7 @@ const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0
 // Initialize services
 export const db = getFirestore(app);
 export const auth = getAuth(app);
+auth.languageCode = 'fr'; // Langue des emails envoyés par Firebase
 export const storage = getStorage(app);
 
 export default app;

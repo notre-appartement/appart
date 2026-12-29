@@ -68,7 +68,7 @@
 - [x] Navigation principale avec routing Next.js
 - [x] Design responsive
 - [x] Page d'accueil avec dashboard
-- [x] Authentification sécurisée avec liste blanche d'emails
+- [x] Authentification ouverte à tous : Google, ou email et mot de passe (inscription, vérification, mot de passe oublié)
 - [x] Protection des routes avec AuthGuard
 - [x] Gestion des utilisateurs (Aymeric et Sarah)
 

@@ -2,16 +2,36 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { FaGoogle, FaEnvelope, FaLock, FaHome } from 'react-icons/fa';
+import toast from 'react-hot-toast';
+import { FaGoogle, FaEnvelope, FaLock, FaHome, FaUser } from 'react-icons/fa';
 import { useAuth } from '@/contexts/AuthContext';
+
+type Mode = 'connexion' | 'inscription' | 'oubli';
+
+const TEXTES: Record<Mode, { intro: string; bouton: string; attente: string }> = {
+  connexion: { intro: 'Connectez-vous pour accéder à votre espace', bouton: 'Se connecter', attente: 'Connexion...' },
+  inscription: { intro: 'Créez votre compte gratuit', bouton: 'Créer mon compte', attente: 'Création...' },
+  oubli: { intro: 'Recevez un lien pour choisir un nouveau mot de passe', bouton: 'Envoyer le lien', attente: 'Envoi...' },
+};
+const LONGUEUR_MIN = 8;
 
 export default function LoginPage() {
   const router = useRouter();
-  const { signInWithGoogle, signInWithEmail, error, user } = useAuth();
+  const { signInWithGoogle, signInWithEmail, signUpWithEmail, resetPassword, user } = useAuth();
+  const [mode, setMode] = useState<Mode>('connexion');
+  const [nom, setNom] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [localError, setLocalError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
+
+  const changerMode = (nouveau: Mode) => {
+    setMode(nouveau);
+    setPassword('');
+    setError(null);
+    setInfo(null);
+  };
 
   // Rediriger vers "/" après une connexion réussie
   useEffect(() => {
@@ -22,37 +42,49 @@ export default function LoginPage() {
 
   const handleGoogleSignIn = async () => {
     setLoading(true);
-    setLocalError(null);
+    setError(null);
     try {
       await signInWithGoogle();
       // La redirection se fera automatiquement via useEffect quand user sera défini
     } catch (err: any) {
-      setLocalError(err.message);
+      setError(err.message);
       setLoading(false);
     }
   };
 
-  const handleEmailSignIn = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    setLocalError(null);
+    setError(null);
+    setInfo(null);
 
-    if (!email || !password) {
-      setLocalError('Veuillez remplir tous les champs');
-      setLoading(false);
+    const adresse = email.trim();
+    if (!adresse || (mode !== 'oubli' && !password) || (mode === 'inscription' && !nom.trim())) {
+      setError('Veuillez remplir tous les champs');
+      return;
+    }
+    if (mode === 'inscription' && password.length < LONGUEUR_MIN) {
+      setError(`Le mot de passe doit contenir au moins ${LONGUEUR_MIN} caractères`);
       return;
     }
 
+    setLoading(true);
     try {
-      await signInWithEmail(email, password);
+      if (mode === 'oubli') {
+        await resetPassword(adresse);
+        setInfo(`Si un compte existe pour ${adresse}, un email vient de lui être envoyé. Pensez à vérifier vos spams.`);
+        setLoading(false);
+      } else if (mode === 'inscription') {
+        await signUpWithEmail(nom.trim(), adresse, password);
+        toast.success('Compte créé ! Ouvrez l\'email reçu pour vérifier votre adresse.', { duration: 8000 });
+      } else {
+        await signInWithEmail(adresse, password);
+      }
       // La redirection se fera automatiquement via useEffect quand user sera défini
     } catch (err: any) {
-      setLocalError(err.message);
+      setError(err.message);
       setLoading(false);
     }
   };
-
-  const displayError = localError || error;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4 transition-colors duration-300">
@@ -66,16 +98,21 @@ export default function LoginPage() {
             Notre Appart
           </h1>
           <p className="text-gray-600 dark:text-gray-300">
-            Connectez-vous pour accéder à votre espace
+            {TEXTES[mode].intro}
           </p>
         </div>
 
         {/* Login Card */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 transition-colors duration-300">
           {/* Error Message */}
-          {displayError && (
-            <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/30 border-l-4 border-red-500 dark:border-red-600 rounded">
-              <p className="text-red-700 dark:text-red-300 text-sm">{displayError}</p>
+          {error && (
+            <div role="alert" className="mb-6 p-4 bg-red-50 dark:bg-red-900/30 border-l-4 border-red-500 dark:border-red-600 rounded">
+              <p className="text-red-700 dark:text-red-300 text-sm">{error}</p>
+            </div>
+          )}
+          {info && (
+            <div role="status" className="mb-6 p-4 bg-green-50 dark:bg-green-900/30 border-l-4 border-green-500 dark:border-green-600 rounded">
+              <p className="text-green-800 dark:text-green-200 text-sm">{info}</p>
             </div>
           )}
 
@@ -100,7 +137,30 @@ export default function LoginPage() {
           </div>
 
           {/* Email Sign In Form */}
-          <form onSubmit={handleEmailSignIn} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            {mode === 'inscription' && (
+              <div>
+                <label htmlFor="nom" className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
+                  Votre nom, visible par les membres de vos projets
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <FaUser className="text-gray-400" />
+                  </div>
+                  <input
+                    id="nom"
+                    type="text"
+                    autoComplete="name"
+                    value={nom}
+                    onChange={(e) => setNom(e.target.value)}
+                    className="block w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-gray-100"
+                    placeholder="Camille"
+                    disabled={loading}
+                  />
+                </div>
+              </div>
+            )}
+
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
                 Adresse email
@@ -112,6 +172,7 @@ export default function LoginPage() {
                 <input
                   id="email"
                   type="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="block w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-gray-100"
@@ -121,49 +182,67 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
-                Mot de passe
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <FaLock className="text-gray-400" />
+            {mode !== 'oubli' && (
+              <div>
+                <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
+                  Mot de passe
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <FaLock className="text-gray-400" />
+                  </div>
+                  <input
+                    id="password"
+                    type="password"
+                    autoComplete={mode === 'inscription' ? 'new-password' : 'current-password'}
+                    aria-describedby={mode === 'inscription' ? 'aide-mot-de-passe' : undefined}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="block w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-gray-100"
+                    placeholder="••••••••"
+                    disabled={loading}
+                  />
                 </div>
-                <input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="block w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-gray-100"
-                  placeholder="••••••••"
-                  disabled={loading}
-                />
+                {mode === 'inscription' && (
+                  <p id="aide-mot-de-passe" className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                    Au moins {LONGUEUR_MIN} caractères
+                  </p>
+                )}
+                {mode === 'connexion' && (
+                  <button
+                    type="button"
+                    onClick={() => changerMode('oubli')}
+                    className="mt-2 text-sm text-blue-600 dark:text-blue-400 hover:underline"
+                  >
+                    Mot de passe oublié ?
+                  </button>
+                )}
               </div>
-            </div>
+            )}
 
             <button
               type="submit"
               disabled={loading}
               className="w-full bg-blue-600 dark:bg-blue-500 text-white py-3 px-4 rounded-lg hover:bg-blue-700 dark:hover:bg-blue-600 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? 'Connexion...' : 'Se connecter'}
+              {loading ? TEXTES[mode].attente : TEXTES[mode].bouton}
             </button>
           </form>
 
-          {/* Info */}
-          <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/30 rounded-lg border border-blue-200 dark:border-blue-800">
-            <p className="text-sm text-blue-800 dark:text-blue-200">
-              <strong>🔒 Accès sécurisé</strong>
-              <br />
-              Seules les adresses email autorisées peuvent accéder à cette application.
-            </p>
-          </div>
+          {/* Changer de mode */}
+          <p className="mt-6 text-center text-sm text-gray-600 dark:text-gray-300">
+            {mode === 'connexion' ? 'Pas encore de compte ?' : mode === 'inscription' ? 'Déjà un compte ?' : 'Mot de passe retrouvé ?'}{' '}
+            <button
+              type="button"
+              onClick={() => changerMode(mode === 'connexion' ? 'inscription' : 'connexion')}
+              disabled={loading}
+              className="font-medium text-blue-600 dark:text-blue-400 hover:underline"
+            >
+              {mode === 'connexion' ? 'Créer un compte' : 'Se connecter'}
+            </button>
+          </p>
         </div>
 
-        {/* Footer */}
-        <p className="text-center text-gray-600 dark:text-gray-400 text-sm mt-6">
-          Besoin d'aide ? Contactez l'administrateur de l'application.
-        </p>
       </div>
     </div>
   );

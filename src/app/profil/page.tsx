@@ -4,13 +4,25 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import MentionEssai from '@/components/MentionEssai';
 import AuthGuard from '@/components/AuthGuard';
+import toast from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubscription } from '@/hooks/useSubscription';
 import { BudgetCategory } from '@/types';
 import { FaSave, FaPlus, FaTrash, FaCalculator, FaPiggyBank, FaWallet, FaUser, FaEdit, FaCrown, FaRocket, FaArrowRight } from 'react-icons/fa';
 
 export default function ProfilPage() {
-  const { profile, loading, updateProfile } = useAuth();
+  const { user, profile, loading, updateProfile, sendVerification } = useAuth();
+  const [verificationEnvoyee, setVerificationEnvoyee] = useState(false);
+
+  const handleSendVerification = async () => {
+    try {
+      await sendVerification();
+      setVerificationEnvoyee(true);
+      toast.success('Email de vérification envoyé');
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  };
   const { currentPlan, planConfig, isOnTrial, trialDaysRemaining, getPlanColor } = useSubscription();
   const [displayName, setDisplayName] = useState<string>('');
   const [prenom, setPrenom] = useState<string>('');
@@ -208,6 +220,16 @@ export default function ProfilPage() {
                 <span className="text-sm font-medium text-gray-500 dark:text-gray-400 w-32">Email:</span>
                 <span className="text-gray-800 dark:text-white">{profile?.email}</span>
               </div>
+              {user && !user.emailVerified && (
+                <p className="text-sm text-orange-700 dark:text-orange-300">
+                  Adresse non vérifiée : ouvrez le lien reçu par email, puis rechargez cette page.{' '}
+                  {!verificationEnvoyee && (
+                    <button onClick={handleSendVerification} className="underline font-medium">
+                      Renvoyer l'email
+                    </button>
+                  )}
+                </p>
+              )}
               {profile?.prenom && (
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-medium text-gray-500 dark:text-gray-400 w-32">Prénom:</span>

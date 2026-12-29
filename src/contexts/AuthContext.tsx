@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import {
   User,
   signInWithPopup,
@@ -9,11 +9,15 @@ import {
   onAuthStateChanged,
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  updateProfile,
 } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { UserProfile } from '@/types';
 import { lireAbonnement } from '@/lib/abonnement';
+import { messageErreurAuth } from '@/lib/auth-erreurs';
 
 interface AuthContextType {
   user: User | null;
@@ -22,6 +26,9 @@ interface AuthContextType {
   displayName: string;
   signInWithGoogle: () => Promise<void>;
   signInWithEmail: (email: string, password: string) => Promise<void>;
+  signUpWithEmail: (nom: string, email: string, password: string) => Promise<void>;
+  sendVerification: () => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
   signOut: () => Promise<void>;
   error: string | null;
   updateProfile: (updates: Partial<UserProfile>) => Promise<void>;
@@ -34,6 +41,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const nomInscription = useRef<string | null>(null);
 
   // Utiliser le displayName du profil ou de Firebase
   const displayName = profile?.displayName || user?.displayName || user?.email?.split('@')[0] || 'Utilisateur';
@@ -84,8 +92,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const newProfile = {
           uid: firebaseUser.uid,
           email: firebaseUser.email || '',
-          displayName: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'Utilisateur',
-          photoURL: firebaseUser.photoURL || undefined,
+          displayName: nomInscription.current || firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'Utilisateur',
+          // Firestore refuse undefined : ne mettre le champ que s'il existe
+          ...(firebaseUser.photoURL && { photoURL: firebaseUser.photoURL }),
           subscription: {
             plan: 'free',
             status: 'active',
@@ -101,6 +110,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         };
 
         await setDoc(profileRef, newProfile);
+        nomInscription.current = null;
 
         setProfile({
           ...newProfile,
@@ -137,39 +147,53 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return unsubscribe;
   }, []);
 
-  const signInWithGoogle = async () => {
+  // Lance une action Firebase Auth et traduit son erreur éventuelle
+  const tenter = async (action: () => Promise<unknown>) => {
+    setError(null);
     try {
-      setError(null);
-      const provider = new GoogleAuthProvider();
-      await signInWithPopup(auth, provider);
-    } catch (err: any) {
-      setError(err.message || 'Erreur lors de la connexion');
-      throw err;
+      await action();
+    } catch (err) {
+      const message = messageErreurAuth(err);
+      if (message) console.error('Erreur d\'authentification:', err);
+      setError(message || null);
+      throw new Error(message);
     }
   };
 
-  const signInWithEmail = async (email: string, password: string) => {
-    try {
-      setError(null);
-      await signInWithEmailAndPassword(auth, email, password);
-    } catch (err: any) {
-      // Gestion des erreurs Firebase
-      let errorMessage = 'Erreur lors de la connexion';
+  const signInWithGoogle = () => tenter(() => signInWithPopup(auth, new GoogleAuthProvider()));
 
-      if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
-        errorMessage = 'Email ou mot de passe incorrect';
-      } else if (err.code === 'auth/invalid-email') {
-        errorMessage = 'Adresse email invalide';
-      } else if (err.code === 'auth/user-disabled') {
-        errorMessage = 'Ce compte a été désactivé';
-      } else if (err.message) {
-        errorMessage = err.message;
+  const signInWithEmail = (email: string, password: string) =>
+    tenter(() => signInWithEmailAndPassword(auth, email, password));
+
+  const signUpWithEmail = (nom: string, email: string, password: string) =>
+    tenter(async () => {
+      // Le profil est créé dès la connexion, avant que le nom soit enregistré sur le compte
+      nomInscription.current = nom;
+      try {
+        const { user: nouveau } = await createUserWithEmailAndPassword(auth, email, password);
+        // Le compte existe : un échec ici ne doit pas faire échouer l'inscription
+        await Promise.all([
+          updateProfile(nouveau, { displayName: nom }),
+          sendEmailVerification(nouveau),
+        ]).catch(err => console.error('Inscription incomplète:', err));
+      } catch (err) {
+        nomInscription.current = null;
+        throw err;
       }
+    });
 
-      setError(errorMessage);
-      throw new Error(errorMessage);
+  const sendVerification = () => tenter(async () => {
+    if (user) await sendEmailVerification(user);
+  });
+
+  const resetPassword = (email: string) => tenter(async () => {
+    try {
+      await sendPasswordResetEmail(auth, email);
+    } catch (err: any) {
+      // Ne pas révéler si un compte existe avec cette adresse
+      if (err.code !== 'auth/user-not-found') throw err;
     }
-  };
+  });
 
   const signOut = async () => {
     try {
@@ -228,6 +252,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     displayName,
     signInWithGoogle,
     signInWithEmail,
+    signUpWithEmail,
+    sendVerification,
+    resetPassword,
     signOut,
     error,
     updateProfile: updateProfileData,
