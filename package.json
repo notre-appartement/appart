@@ -8,6 +8,7 @@
     "start": "next start",
     "export": "next build && next export",
     "deploy": "npm run export && gh-pages -d out",
+    "test:rules": "firebase emulators:exec --project demo-appart --only firestore,storage \"npm --prefix tests/rules test\"",
     "check:env": "node check-env-file.js",
     "check:stripe": "node check-stripe-webhook-config.js",
     "check:firebase-key": "node verify-firebase-key.js",

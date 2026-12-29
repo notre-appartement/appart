@@ -22,7 +22,7 @@ function calculateGlobalNote(notes: { luminosite: number; bruit: number; etat: n
 
 export default function NouvelAppartementPage() {
   const router = useRouter();
-  const { addAppartement, appartements } = useAppartements();
+  const { addAppartement, updateAppartement, appartements } = useAppartements();
   const { currentProject, loading: projectLoading } = useProject();
   const { canAddAppartement, getLimitMessage, planConfig, projectPlan, loading: limitsLoading } = useProjectLimits(currentProject);
   const [loading, setLoading] = useState(false);
@@ -77,23 +77,14 @@ export default function NouvelAppartementPage() {
     setLoading(true);
 
     try {
-      // 1. Créer d'abord l'appartement pour avoir un ID
-      const tempId = `temp_${Date.now()}`;
-
-      // 2. Upload des images (si il y en a)
-      let uploadedImageUrls: string[] = [];
-      if (selectedFiles.length > 0) {
-        uploadedImageUrls = await uploadMultipleImages(selectedFiles, `appartements/${tempId}`);
-      }
-
-      // 3. Géolocaliser l'adresse
+      // 1. Géolocaliser l'adresse
       const fullAddress = `${formData.adresse}, ${formData.codePostal} ${formData.ville}`;
       const coordinates = await geocodeAddressWithRetry(fullAddress);
 
       const dataToSubmit: any = {
         ...formData,
         choix: formData.choix || null,
-        photos: uploadedImageUrls,
+        photos: [],
         documents: [],
         avantages,
         inconvenients,
@@ -112,7 +103,22 @@ export default function NouvelAppartementPage() {
         dataToSubmit.noteGlobale = calculateGlobalNote(notes);
       }
 
-      await addAppartement(dataToSubmit);
+      // 2. Créer l'appartement : les règles Storage exigent qu'il existe avant l'upload
+      const appartementId = await addAppartement(dataToSubmit);
+
+      // 3. Upload des images. En cas d'échec, l'appartement reste enregistré.
+      if (selectedFiles.length > 0) {
+        try {
+          const photos = await uploadMultipleImages(selectedFiles, `appartements/${appartementId}`);
+          await updateAppartement(appartementId, { photos });
+        } catch (err) {
+          console.error(err);
+          toast.error('Appartement ajouté, mais les photos n\'ont pas pu être envoyées');
+          router.push('/appartements');
+          return;
+        }
+      }
+
       toast.success('🏠 Appartement ajouté avec succès !');
       router.push('/appartements');
     } catch (err) {

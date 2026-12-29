@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import {
   collection,
   addDoc,
@@ -15,7 +15,8 @@ export const useChecklists = () => {
   const [loading, setLoading] = useState(false);
 
   // Récupérer une checklist par son ID
-  const getChecklist = async (checklistId: string): Promise<VisiteChecklist | null> => {
+  // Référence stable : utilisée comme dépendance d'un useEffect
+  const getChecklist = useCallback(async (checklistId: string): Promise<VisiteChecklist | null> => {
     try {
       const docRef = doc(db, 'checklists', checklistId);
       const docSnap = await getDoc(docRef);
@@ -35,7 +36,7 @@ export const useChecklists = () => {
       console.error('Erreur lors de la récupération de la checklist:', error);
       throw error;
     }
-  };
+  }, []);
 
   // Créer une nouvelle checklist
   const createChecklist = async (

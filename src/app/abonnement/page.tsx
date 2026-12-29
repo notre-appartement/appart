@@ -7,6 +7,7 @@ import toast from 'react-hot-toast';
 import { FaCheck, FaCrown, FaRocket, FaArrowLeft, FaSpinner, FaTimes } from 'react-icons/fa';
 import AuthGuard from '@/components/AuthGuard';
 import { useAuth } from '@/contexts/AuthContext';
+import { apiFetch } from '@/lib/api-client';
 import { useSubscription } from '@/hooks/useSubscription';
 import { SUBSCRIPTION_PLANS, SubscriptionPlan } from '@/config/subscription-plans';
 import { useConfirmDialog } from '@/hooks/useConfirmDialog';
@@ -55,18 +56,7 @@ export default function AbonnementPage() {
       setLoading('free');
 
       try {
-        const response = await fetch('/api/stripe/cancel-subscription', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            userId: user.uid,
-          }),
-        });
-
-        if (!response.ok) {
-          const error = await response.json();
-          throw new Error(error.error || 'Erreur lors de l\'annulation');
-        }
+        await apiFetch('/api/stripe/cancel-subscription', 'POST');
 
         toast.success('✅ Abonnement annulé avec succès ! Vous êtes maintenant sur le plan gratuit.');
 
@@ -100,21 +90,9 @@ export default function AbonnementPage() {
       }
 
       // Créer une session Checkout Stripe
-      const response = await fetch('/api/stripe/create-checkout-session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          priceId,
-          userId: user.uid,
-          userEmail: user.email,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Erreur lors de la création de la session');
-      }
-
-      const { url } = await response.json();
+      const { url } = await apiFetch<{ url: string | null }>(
+        '/api/stripe/create-checkout-session', 'POST', { priceId }
+      );
 
       if (!url) {
         throw new Error('URL de checkout manquante');

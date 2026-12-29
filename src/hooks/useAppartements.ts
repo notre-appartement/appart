@@ -83,7 +83,7 @@ export function useAppartements() {
   }, [currentProject]);
 
   // Ajouter un appartement
-  const addAppartement = async (data: Omit<Appartement, 'id' | 'createdAt' | 'updatedAt' | 'createdBy' | 'createdByName' | 'projectId'>) => {
+  const addAppartement = async (data: Omit<Appartement, 'id' | 'createdAt' | 'updatedAt' | 'createdBy' | 'createdByName' | 'projectId'>): Promise<string> => {
     if (!user) {
       throw new Error('Vous devez être connecté pour ajouter un appartement');
     }
@@ -96,7 +96,7 @@ export function useAppartements() {
       // Nettoyer les champs undefined avant d'envoyer à Firestore
       const cleanedData = removeUndefinedFields(data);
 
-      await addDoc(collection(db, 'appartements'), {
+      const docRef = await addDoc(collection(db, 'appartements'), {
         ...cleanedData,
         projectId: currentProject.id,
         createdBy: user.uid,
@@ -104,6 +104,7 @@ export function useAppartements() {
         createdAt: Timestamp.now(),
         updatedAt: Timestamp.now(),
       });
+      return docRef.id;
     } catch (err: any) {
       console.error('Erreur lors de l\'ajout de l\'appartement:', err);
       throw err;

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
+import { authenticate } from '@/lib/api-auth';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2025-12-15.clover',
@@ -7,13 +8,20 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
 
 export async function POST(req: NextRequest) {
   try {
-    const { priceId, userId, userEmail } = await req.json();
+    const user = await authenticate(req);
+    if (!user) {
+      return NextResponse.json({ error: 'Non authentifié' }, { status: 401 });
+    }
+    const userId = user.uid;
 
-    if (!priceId || !userId || !userEmail) {
-      return NextResponse.json(
-        { error: 'Missing required parameters' },
-        { status: 400 }
-      );
+    // N'accepter que les tarifs proposés par l'application
+    const { priceId } = await req.json();
+    const allowedPrices = [
+      process.env.NEXT_PUBLIC_STRIPE_PRICE_PREMIUM_MONTHLY,
+      process.env.NEXT_PUBLIC_STRIPE_PRICE_PRO_MONTHLY,
+    ];
+    if (!priceId || !allowedPrices.includes(priceId)) {
+      return NextResponse.json({ error: 'Tarif invalide' }, { status: 400 });
     }
 
     // Créer une session Checkout Stripe
@@ -28,7 +36,7 @@ export async function POST(req: NextRequest) {
       ],
       success_url: `${process.env.NEXT_PUBLIC_APP_URL}/abonnement/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/abonnement?canceled=true`,
-      customer_email: userEmail,
+      customer_email: user.email,
       metadata: {
         userId,
       },
