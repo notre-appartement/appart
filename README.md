@@ -76,6 +76,13 @@ Une application moderne et collaborative conçue pour organiser une recherche d'
 *   `npm run build` : Compiler pour la production.
 *   `npm run deploy` : Déployer sur GitHub Pages (via `gh-pages`).
 
+### Tests des règles Firebase
+Les règles Firestore et Storage sont testées dans l'émulateur, sans accès à la production. Prérequis : Java 21 ou plus et [Firebase CLI](https://firebase.google.com/docs/cli).
+```bash
+npm --prefix tests/rules ci   # la première fois
+npm run test:rules
+```
+
 ## 🗂️ Structure du Projet
 
 ```text
