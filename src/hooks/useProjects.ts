@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   collection,
   addDoc,
@@ -28,10 +28,14 @@ function generateInviteCode(): string {
 }
 
 export function useProjects() {
-  const [projets, setProjets] = useState<Projet[]>([]);
+  const [tousLesProjets, setProjets] = useState<Projet[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { user, displayName } = useAuth();
+
+  // Un projet archivé est masqué partout, sauf dans la liste des archives
+  const projets = useMemo(() => tousLesProjets.filter(p => !p.archived), [tousLesProjets]);
+  const projetsArchives = useMemo(() => tousLesProjets.filter(p => p.archived), [tousLesProjets]);
 
   // Écouter tous les projets et filtrer côté client
   // (nécessaire car array-contains ne fonctionne pas avec des objets complexes)
@@ -59,6 +63,7 @@ export function useProjects() {
             ...data,
             createdAt: data.createdAt?.toDate() || new Date(),
             updatedAt: data.updatedAt?.toDate() || new Date(),
+            archivedAt: data.archivedAt?.toDate(),
             membres: data.membres?.map((m: any) => ({
               ...m,
               joinedAt: m.joinedAt?.toDate() || new Date(),
@@ -260,6 +265,7 @@ export function useProjects() {
 
   return {
     projets,
+    projetsArchives,
     loading,
     error,
     createProjet,

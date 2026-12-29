@@ -46,7 +46,7 @@
       - [x] Recalcul automatique du meilleur plan quand un membre améliore son abonnement
       - [x] Mise à jour en temps réel sans rechargement de page
   - [x] **Système de suppression intelligent** :
-    - [x] Archivage (30 jours de grâce, restauration possible)
+    - [x] Archivage (projet masqué, restaurable à tout moment)
     - [x] Anonymisation des appartements (conservation pour stats de marché)
     - [x] Suppression définitive (irréversible)
     - [x] Modal de confirmation avec choix du mode

@@ -27,6 +27,7 @@ export async function POST(req: NextRequest) {
       const projetDoc = found.docs[0];
       const projet = projetDoc.data();
       const membresUids: string[] = projet.membresUids || [];
+      if (projet.archived) return { error: 'Ce projet est archivé', status: 403 };
       if (membresUids.includes(user.uid)) return { projetId: projetDoc.id };
 
       const profiles = (await tx.getAll(...memberProfileRefs([...membresUids, user.uid]))).map(p => p.data());

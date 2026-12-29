@@ -128,11 +128,10 @@ export interface Projet {
   adminsUids: string[];
   inviteCode: string;
 
-  // Suppression douce
+  // Archivage
   archived?: boolean;
   archivedAt?: Date;
   archivedBy?: string;
-  deleteAfter?: Date; // Date après laquelle supprimer définitivement
 
   createdAt: Date;
   updatedAt: Date;

@@ -108,7 +108,10 @@ autorise('un admin retire un membre', () => updateDoc(doc(alice, 'projets/p'),
 autorise('un admin promeut un membre', () => updateDoc(doc(alice, 'projets/p'),
   { membres: [membre('alice', true), membre('bob', true)], adminsUids: ['alice', 'bob'] }));
 autorise('un admin archive le projet', () => updateDoc(doc(alice, 'projets/p'),
-  { archived: true, archivedAt: serverTimestamp(), archivedBy: 'alice', deleteAfter: T }));
+  { archived: true, archivedAt: serverTimestamp(), archivedBy: 'alice' }));
+autorise('un admin restaure le projet', () => updateDoc(doc(alice, 'projets/p'),
+  { archived: false, archivedAt: null, archivedBy: null, deleteAfter: null, updatedAt: serverTimestamp() }));
+refuse('un simple membre archive ou restaure le projet', () => updateDoc(doc(bob, 'projets/p'), { archived: false }));
 
 // ---- Appartements ----
 refuse('lire un appartement sans être membre', () => getDoc(doc(eve, 'appartements/a0')));

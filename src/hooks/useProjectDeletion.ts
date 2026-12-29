@@ -8,8 +8,7 @@ import {
   updateDoc,
   doc,
   writeBatch,
-  serverTimestamp,
-  Timestamp
+  serverTimestamp
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
@@ -31,25 +30,22 @@ export const useProjectDeletion = () => {
   const { user } = useAuth();
 
   /**
-   * Archive un projet (suppression douce - 30 jours de grâce)
+   * Archive un projet : il est masqué, sans limite de durée, et peut être restauré
    */
   const archiveProject = async (projectId: string): Promise<void> => {
     if (!user) throw new Error('Utilisateur non connecté');
 
     try {
       const projectRef = doc(db, 'projets', projectId);
-      const deleteAfter = new Date();
-      deleteAfter.setDate(deleteAfter.getDate() + 30); // 30 jours
 
       await updateDoc(projectRef, {
         archived: true,
         archivedAt: serverTimestamp(),
         archivedBy: user.uid,
-        deleteAfter: Timestamp.fromDate(deleteAfter),
         updatedAt: serverTimestamp(),
       });
 
-      console.log('✅ Projet archivé avec succès (30 jours de grâce)');
+      console.log('✅ Projet archivé avec succès');
     } catch (error) {
       console.error('❌ Erreur lors de l\'archivage du projet:', error);
       throw error;
@@ -200,11 +196,10 @@ export const useProjectDeletion = () => {
     try {
       switch (mode) {
         case 'archive':
-          // Suppression douce - archivage 30 jours
           await archiveProject(projectId);
           return {
             success: true,
-            message: 'Projet archivé. Vous avez 30 jours pour le restaurer.'
+            message: 'Projet archivé. Vous pouvez le restaurer depuis la page « Mes projets ».'
           };
 
         case 'anonymize':

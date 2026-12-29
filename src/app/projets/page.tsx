@@ -7,14 +7,22 @@ import toast from 'react-hot-toast';
 import { useProjects } from '@/hooks/useProjects';
 import { useProject } from '@/contexts/ProjectContext';
 import { useSubscription } from '@/hooks/useSubscription';
+import { useProjectDeletion } from '@/hooks/useProjectDeletion';
+import { useAuth } from '@/contexts/AuthContext';
+import { Projet } from '@/types';
+import DeleteProjectModal from '@/components/DeleteProjectModal';
 import AuthGuard from '@/components/AuthGuard';
-import { FaPlus, FaUsers, FaArrowRight, FaCalendar, FaUserPlus, FaCrown, FaLock } from 'react-icons/fa';
+import { FaPlus, FaUsers, FaArrowRight, FaCalendar, FaUserPlus, FaCrown, FaLock, FaArchive, FaTrash, FaUndo } from 'react-icons/fa';
 import { SkeletonList } from '@/components/SkeletonLoader';
 import { AnimatedGrid, AnimatedGridItem, AnimatedPage } from '@/components/AnimatedCard';
 
 export default function ProjetsPage() {
   const router = useRouter();
-  const { projets, loading, createProjet } = useProjects();
+  const { projets, projetsArchives, loading, createProjet } = useProjects();
+  const { user } = useAuth();
+  const { restoreProject } = useProjectDeletion();
+  const [restoringId, setRestoringId] = useState<string | null>(null);
+  const [projetASupprimer, setProjetASupprimer] = useState<Projet | null>(null);
   const { setCurrentProject } = useProject();
   const { canCreateProject, getLimitMessage, planConfig, currentPlan } = useSubscription();
   const [showCreateForm, setShowCreateForm] = useState(false);
@@ -28,6 +36,23 @@ export default function ProjetsPage() {
   const handleSelectProject = (projet: any) => {
     setCurrentProject(projet);
     router.push('/');
+  };
+
+  const handleRestore = async (projet: Projet) => {
+    // Un projet archivé ne compte pas dans la limite : la vérifier à la restauration
+    if (!canCreate) {
+      toast.error(getLimitMessage('projects'));
+      return;
+    }
+    setRestoringId(projet.id);
+    try {
+      await restoreProject(projet.id);
+      toast.success(`« ${projet.nom} » est restauré`);
+    } catch {
+      toast.error('Erreur lors de la restauration du projet');
+    } finally {
+      setRestoringId(null);
+    }
   };
 
   const handleCreateProject = async (e: React.FormEvent) => {
@@ -234,6 +259,53 @@ export default function ProjetsPage() {
             ))}
           </AnimatedGrid>
 
+          {/* Projets archivés */}
+          {projetsArchives.length > 0 && (
+            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8 border border-gray-100 dark:border-gray-700">
+              <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-1 flex items-center gap-2">
+                <FaArchive className="text-gray-500 dark:text-gray-400" />
+                Projets archivés
+              </h2>
+              <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
+                Ils sont masqués, mais leurs données sont conservées. Seul un admin peut les restaurer ou les supprimer.
+              </p>
+              <ul className="divide-y divide-gray-200 dark:divide-gray-700">
+                {projetsArchives.map((projet) => (
+                  <li key={projet.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-medium text-gray-800 dark:text-white break-words">{projet.nom}</p>
+                      {projet.archivedAt && (
+                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                          Archivé le {projet.archivedAt.toLocaleDateString('fr-FR')}
+                        </p>
+                      )}
+                    </div>
+                    {user && projet.adminsUids?.includes(user.uid) && (
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleRestore(projet)}
+                          disabled={restoringId !== null}
+                          className="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors font-medium disabled:opacity-50"
+                        >
+                          <FaUndo />
+                          {restoringId === projet.id ? 'Restauration...' : 'Restaurer'}
+                        </button>
+                        <button
+                          onClick={() => setProjetASupprimer(projet)}
+                          disabled={restoringId !== null}
+                          className="inline-flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors font-medium disabled:opacity-50"
+                        >
+                          <FaTrash />
+                          Supprimer
+                        </button>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {/* Rejoindre un projet avec un code */}
           <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 max-w-2xl mx-auto border border-gray-100 dark:border-gray-700">
             <div className="flex items-center gap-3 mb-4">
@@ -258,6 +330,14 @@ export default function ProjetsPage() {
           </div>
         </div>
       </AnimatedPage>
+      {projetASupprimer && (
+        <DeleteProjectModal
+          projet={projetASupprimer}
+          isOpen
+          onClose={() => setProjetASupprimer(null)}
+          onSuccess={() => {}}
+        />
+      )}
     </AuthGuard>
   );
 }

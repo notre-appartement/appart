@@ -19,7 +19,7 @@ export default function DeleteProjectModal({
   onSuccess
 }: DeleteProjectModalProps) {
   const { deleteProject, loading } = useProjectDeletion();
-  const [selectedMode, setSelectedMode] = useState<DeletionMode>('archive');
+  const [selectedMode, setSelectedMode] = useState<DeletionMode>(projet.archived ? 'permanent' : 'archive');
   const [confirmText, setConfirmText] = useState('');
 
   if (!isOpen) return null;
@@ -45,12 +45,11 @@ export default function DeleteProjectModal({
     {
       id: 'archive' as DeletionMode,
       title: '📦 Archiver (Recommandé)',
-      description: 'Le projet sera masqué pendant 30 jours, puis supprimé définitivement.',
+      description: 'Le projet est masqué pour tous ses membres, sans rien supprimer.',
       color: 'blue',
       details: [
-        '✅ Restauration possible pendant 30 jours',
         '✅ Toutes les données sont conservées',
-        '⏰ Suppression automatique après 30 jours',
+        '✅ Un admin peut le restaurer à tout moment depuis « Mes projets »',
       ]
     },
     {
@@ -75,7 +74,7 @@ export default function DeleteProjectModal({
         '🗑️ Toutes les données effacées',
       ]
     },
-  ];
+  ].filter(mode => !(projet.archived && mode.id === 'archive'));
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
