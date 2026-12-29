@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { FaCheckCircle, FaSpinner, FaArrowRight } from 'react-icons/fa';
 import AuthGuard from '@/components/AuthGuard';
@@ -52,10 +51,10 @@ export default function SuccessPage() {
                 Votre abonnement est maintenant actif
               </p>
               <p className="text-gray-600 dark:text-gray-300 mb-8">
-                Vous bénéficiez de <strong>14 jours d'essai gratuit</strong>. Profitez de toutes les fonctionnalités premium !
+                Profitez dès maintenant de toutes les fonctionnalités de votre plan !
               </p>
 
-              <div className="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-xl p-6 mb-8">
+              <div className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/30 dark:to-purple-900/30 border border-blue-200 dark:border-blue-800 rounded-xl p-6 mb-8">
                 <h2 className="text-lg font-bold text-gray-800 dark:text-white mb-3">
                   ✨ Ce qui vous attend :
                 </h2>
@@ -66,20 +65,21 @@ export default function SuccessPage() {
                 </ul>
               </div>
 
+              {/* Liens classiques : la page est rechargée et le profil relu avec le nouveau plan */}
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link
+                <a
                   href="/"
                   className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-500 to-purple-500 text-white px-8 py-4 rounded-lg font-bold hover:from-blue-600 hover:to-purple-600 transition-all shadow-lg hover:shadow-xl transform hover:scale-105"
                 >
                   Accéder au tableau de bord
                   <FaArrowRight />
-                </Link>
-                <Link
+                </a>
+                <a
                   href="/profil"
                   className="inline-flex items-center justify-center gap-2 bg-white text-gray-700 dark:text-gray-200 px-8 py-4 rounded-lg font-bold border-2 border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white hover:border-gray-400 transition-all"
                 >
                   Voir mon profil
-                </Link>
+                </a>
               </div>
 
               {sessionId && (
@@ -88,7 +88,7 @@ export default function SuccessPage() {
                 </p>
               )}
 
-              <div className="mt-8 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+              <div className="mt-8 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
                 <p className="text-sm text-gray-700 dark:text-gray-200">
                   Vous pouvez gérer ou résilier votre abonnement à tout moment depuis votre profil.
                 </p>

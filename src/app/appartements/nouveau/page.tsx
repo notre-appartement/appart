@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import MentionEssai from '@/components/MentionEssai';
 import toast from 'react-hot-toast';
 import { FaArrowLeft, FaSave, FaTimes, FaCrown, FaLock } from 'react-icons/fa';
 import { useAppartements } from '@/hooks/useAppartements';
@@ -227,9 +228,9 @@ export default function NouvelAppartementPage() {
               </div>
             </div>
 
-            <p className="text-xs text-gray-500 mt-6">
+            <MentionEssai className="text-xs text-gray-500 mt-6">
               ✨ Essai gratuit de 14 jours • Sans engagement
-            </p>
+            </MentionEssai>
           </div>
         </div>
       </div>

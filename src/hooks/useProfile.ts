@@ -9,6 +9,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { UserProfile } from '@/types';
+import { lireAbonnement } from '@/lib/abonnement';
 import { User } from 'firebase/auth';
 
 export const useProfile = (user: User | null) => {
@@ -44,13 +45,7 @@ export const useProfile = (user: User | null) => {
             telephone: data.telephone,
             salaireMensuel: data.salaireMensuel,
             categoriesBudget: data.categoriesBudget,
-            subscription: data.subscription ? {
-              plan: data.subscription.plan,
-              status: data.subscription.status,
-              startDate: data.subscription.startDate?.toDate(),
-              endDate: data.subscription.endDate?.toDate(),
-              trialEndDate: data.subscription.trialEndDate?.toDate(),
-            } : undefined,
+            subscription: lireAbonnement(data.subscription),
             preferences: data.preferences,
             createdAt: data.createdAt?.toDate() || new Date(),
             updatedAt: data.updatedAt?.toDate() || new Date(),

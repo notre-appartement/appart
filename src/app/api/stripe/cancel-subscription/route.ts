@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import Stripe from 'stripe';
 import { adminDb } from '@/lib/firebase-admin';
 import { authenticate } from '@/lib/api-auth';
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-12-15.clover',
-});
+import { stripe, lireAbonnementStripe } from '@/lib/stripe-server';
 
 export async function POST(req: NextRequest) {
   try {
@@ -35,14 +31,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Annuler l'abonnement Stripe (immédiatement)
-    await stripe.subscriptions.cancel(stripeSubscriptionId);
+    // Annuler l'abonnement Stripe (immédiatement), s'il ne l'est pas déjà
+    const abonnement = await lireAbonnementStripe(stripeSubscriptionId);
+    if (abonnement && !['canceled', 'incomplete_expired'].includes(abonnement.status)) {
+      await stripe.subscriptions.cancel(stripeSubscriptionId);
+    }
 
     // Mettre à jour le profil utilisateur
     await adminDb.collection('profiles').doc(userId).update({
       'subscription.plan': 'free',
       'subscription.status': 'canceled',
       'subscription.cancelAtPeriodEnd': false,
+      'subscription.currentPeriodEnd': null,
       updatedAt: new Date(),
     });
 

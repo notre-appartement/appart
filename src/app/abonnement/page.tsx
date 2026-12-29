@@ -14,8 +14,11 @@ import { useConfirmDialog } from '@/hooks/useConfirmDialog';
 
 export default function AbonnementPage() {
   const searchParams = useSearchParams();
-  const { user } = useAuth();
-  const { currentPlan, isOnTrial, trialDaysRemaining } = useSubscription();
+  const { user, profile } = useAuth();
+  const { currentPlan, isOnTrial, trialDaysRemaining, canStartTrial } = useSubscription();
+  const abonnement = profile?.subscription;
+  // En essai, la fin de la période est la date du premier prélèvement
+  const echeance = currentPlan !== 'free' ? abonnement?.currentPeriodEnd : undefined;
   const { confirm, Dialog } = useConfirmDialog();
   const [loading, setLoading] = useState<SubscriptionPlan | null>(null);
   const [showCanceledAlert, setShowCanceledAlert] = useState(false);
@@ -140,6 +143,13 @@ export default function AbonnementPage() {
             </div>
           </div>
 
+          {echeance && (
+            <p className="text-center text-sm text-gray-600 dark:text-gray-300 -mt-8 mb-12">
+              {abonnement?.cancelAtPeriodEnd ? 'Votre abonnement se termine le' : 'Prochain prélèvement le'}{' '}
+              <strong>{echeance.toLocaleDateString('fr-FR')}</strong>
+            </p>
+          )}
+
           {/* Alerte d'annulation */}
           {showCanceledAlert && (
             <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-8 rounded-lg max-w-2xl mx-auto">
@@ -214,7 +224,7 @@ export default function AbonnementPage() {
             <div className="bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/20 rounded-2xl shadow-xl p-8 border-2 border-orange-300 dark:border-orange-600 hover:shadow-2xl transition-shadow relative transform md:scale-105">
               {/* Badge populaire */}
               <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                <span className="bg-gradient-to-r from-yellow-500 to-orange-500 text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg">
+                <span className="bg-gradient-to-r from-yellow-500 to-orange-500 whitespace-nowrap text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg">
                   ⭐ Recommandé
                 </span>
               </div>
@@ -264,7 +274,7 @@ export default function AbonnementPage() {
                 ) : currentPlan === 'pro' ? (
                   'Vous avez mieux !'
                 ) : (
-                  'Commencer l\'essai gratuit'
+                  canStartTrial ? 'Commencer l\'essai gratuit' : 'Choisir ce plan'
                 )}
               </button>
             </div>
@@ -312,7 +322,7 @@ export default function AbonnementPage() {
                 ) : currentPlan === 'pro' ? (
                   'Plan actuel'
                 ) : (
-                  'Commencer l\'essai gratuit'
+                  canStartTrial ? 'Commencer l\'essai gratuit' : 'Choisir ce plan'
                 )}
               </button>
             </div>
@@ -327,13 +337,13 @@ export default function AbonnementPage() {
               <div>
                 <h4 className="font-bold text-gray-800 dark:text-white mb-2">🎁 Comment fonctionne l'essai gratuit ?</h4>
                 <p className="text-gray-600 dark:text-gray-300 text-sm">
-                  Profitez de 14 jours d'essai gratuit sur les plans Premium et Pro. Une carte bancaire est demandée à l'inscription, mais rien n'est débité pendant l'essai. Sans résiliation avant la fin des 14 jours, l'abonnement démarre automatiquement.
+                  Votre premier abonnement Premium ou Pro commence par 14 jours d'essai gratuit, une seule fois par compte. Une carte bancaire est demandée à l'inscription, mais rien n'est débité pendant l'essai. Sans résiliation avant la fin des 14 jours, l'abonnement démarre automatiquement.
                 </p>
               </div>
               <div>
-                <h4 className="font-bold text-gray-800 dark:text-white mb-2">🔄 Puis-je résilier ?</h4>
+                <h4 className="font-bold text-gray-800 dark:text-white mb-2">🔄 Puis-je changer de plan ou résilier ?</h4>
                 <p className="text-gray-600 dark:text-gray-300 text-sm">
-                  Oui, à tout moment depuis cette page. La résiliation est immédiate : vous repassez aussitôt au plan gratuit.
+                  Oui, à tout moment depuis cette page. En passant de Premium à Pro, l'ancien abonnement s'arrête et le temps déjà payé est déduit d'une prochaine facture. La résiliation est immédiate : vous repassez aussitôt au plan gratuit.
                 </p>
               </div>
               <div>
@@ -352,13 +362,13 @@ export default function AbonnementPage() {
           </div>
 
           {/* Note essai gratuit */}
-          <div className="mt-8 text-center">
+          {canStartTrial && <div className="mt-8 text-center">
             <p className="text-sm text-gray-600 dark:text-gray-200 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-700 rounded-lg p-4 inline-block">
               🎁 <strong>14 jours d'essai gratuit</strong> sur les plans Premium et Pro !
               <br />
               Carte bancaire demandée, aucun débit avant la fin de l'essai.
             </p>
-          </div>
+          </div>}
         </div>
         {Dialog}
       </div>

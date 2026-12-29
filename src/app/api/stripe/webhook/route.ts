@@ -1,10 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { adminDb } from '@/lib/firebase-admin';
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-12-15.clover',
-});
+import { statutActif } from '@/lib/abonnement';
+import { stripe, enregistrerAbonnement, lireAbonnementStripe } from '@/lib/stripe-server';
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
 
@@ -51,29 +49,15 @@ export async function POST(req: NextRequest) {
         break;
       }
 
-      case 'customer.subscription.updated': {
-        const subscription = event.data.object as Stripe.Subscription;
-        await handleSubscriptionUpdated(subscription);
+      case 'customer.subscription.updated':
+      case 'customer.subscription.deleted':
+        await synchroniser((event.data.object as Stripe.Subscription).id);
         break;
-      }
 
-      case 'customer.subscription.deleted': {
-        const subscription = event.data.object as Stripe.Subscription;
-        await handleSubscriptionDeleted(subscription);
+      case 'invoice.payment_succeeded':
+      case 'invoice.payment_failed':
+        await synchroniser(abonnementDeLaFacture(event.data.object as Stripe.Invoice));
         break;
-      }
-
-      case 'invoice.payment_succeeded': {
-        const invoice = event.data.object as Stripe.Invoice;
-        await handleInvoicePaymentSucceeded(invoice);
-        break;
-      }
-
-      case 'invoice.payment_failed': {
-        const invoice = event.data.object as Stripe.Invoice;
-        await handleInvoicePaymentFailed(invoice);
-        break;
-      }
 
       // Événements non critiques - on les ignore mais on retourne 200
       case 'customer.created':
@@ -103,139 +87,49 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// Gestion checkout session complétée (premier paiement)
+// Fin du paiement : active l'abonnement et arrête celui qu'il remplace
 async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) {
   const userId = session.metadata?.userId;
-  if (!userId) {
-    console.error('❌ userId manquant dans session metadata');
-    console.error('Session metadata:', JSON.stringify(session.metadata, null, 2));
-    throw new Error('userId manquant dans session metadata');
+  const subscriptionId = idDe(session.subscription);
+  if (!userId || !subscriptionId) {
+    throw new Error('userId ou subscriptionId manquant dans la session');
   }
 
-  const subscriptionId = session.subscription as string;
-  if (!subscriptionId) {
-    console.error('❌ subscriptionId manquant dans session');
-    throw new Error('subscriptionId manquant dans session');
+  const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+  const profile = (await adminDb.collection('profiles').doc(userId).get()).data();
+  const ancienId = profile?.subscription?.stripeSubscriptionId;
+
+  if (ancienId && ancienId !== subscription.id) {
+    // Événement rejoué après coup : ne pas revenir à un abonnement terminé
+    if (!statutActif(subscription.status)) return;
+
+    // Arrêter l'ancien abonnement d'abord : en cas d'échec, Stripe renverra l'événement.
+    // Le temps déjà payé devient un avoir sur la prochaine facture.
+    const ancien = await lireAbonnementStripe(ancienId);
+    if (ancien && !['canceled', 'incomplete_expired'].includes(ancien.status)) {
+      await stripe.subscriptions.cancel(ancienId, { prorate: true, invoice_now: true });
+      console.log(`✅ Ancien abonnement arrêté pour ${userId}`);
+    }
   }
 
-  console.log(`📋 Récupération de l'abonnement: ${subscriptionId}`);
-  const subscription: Stripe.Subscription = await stripe.subscriptions.retrieve(subscriptionId);
-
-  // Déterminer le plan en fonction du price ID
-  const priceId = subscription.items.data[0]?.price.id;
-  let plan: 'free' | 'premium' | 'pro' = 'free';
-
-  if (priceId === process.env.NEXT_PUBLIC_STRIPE_PRICE_PREMIUM_MONTHLY) {
-    plan = 'premium';
-  } else if (priceId === process.env.NEXT_PUBLIC_STRIPE_PRICE_PRO_MONTHLY) {
-    plan = 'pro';
-  }
-
-  // Mettre à jour le profil utilisateur dans Firestore
-  const currentPeriodEnd = (subscription as any).current_period_end as number | undefined;
-  const cancelAtPeriodEnd = (subscription as any).cancel_at_period_end as boolean | undefined;
-
-  console.log(`💾 Mise à jour du profil ${userId} avec le plan ${plan}`);
-
-  try {
-    await adminDb.collection('profiles').doc(userId).update({
-      'subscription.plan': plan,
-      'subscription.status': subscription.status,
-      'subscription.stripeSubscriptionId': subscriptionId,
-      'subscription.stripeCustomerId': subscription.customer as string,
-      'subscription.currentPeriodEnd': currentPeriodEnd
-        ? new Date(currentPeriodEnd * 1000)
-        : null,
-      'subscription.cancelAtPeriodEnd': cancelAtPeriodEnd ?? false,
-      updatedAt: new Date(),
-    });
-    console.log(`✅ Abonnement activé pour ${userId}: ${plan}`);
-  } catch (error: any) {
-    console.error(`❌ Erreur lors de la mise à jour du profil ${userId}:`, error);
-    throw error;
-  }
+  await enregistrerAbonnement(userId, subscription, { remplacer: true });
+  console.log(`✅ Abonnement activé pour ${userId}`);
 }
 
-// Gestion mise à jour abonnement
-async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
-  const userId = subscription.metadata?.userId;
-  if (!userId) return;
-
-  const priceId = subscription.items.data[0]?.price.id;
-  let plan: 'free' | 'premium' | 'pro' = 'free';
-
-  if (priceId === process.env.NEXT_PUBLIC_STRIPE_PRICE_PREMIUM_MONTHLY) {
-    plan = 'premium';
-  } else if (priceId === process.env.NEXT_PUBLIC_STRIPE_PRICE_PRO_MONTHLY) {
-    plan = 'pro';
-  }
-
-  const currentPeriodEnd = (subscription as any).current_period_end as number | undefined;
-  const cancelAtPeriodEnd = (subscription as any).cancel_at_period_end as boolean | undefined;
-
-  await adminDb.collection('profiles').doc(userId).update({
-    'subscription.plan': plan,
-    'subscription.status': subscription.status,
-    'subscription.currentPeriodEnd': currentPeriodEnd
-      ? new Date(currentPeriodEnd * 1000)
-      : null,
-    'subscription.cancelAtPeriodEnd': cancelAtPeriodEnd ?? false,
-    updatedAt: new Date(),
-  });
-
-  console.log(`✅ Abonnement mis à jour pour ${userId}: ${plan}`);
-}
-
-// Gestion suppression/annulation abonnement
-async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
-  const userId = subscription.metadata?.userId;
-  if (!userId) return;
-
-  await adminDb.collection('profiles').doc(userId).update({
-    'subscription.plan': 'free',
-    'subscription.status': 'canceled',
-    'subscription.cancelAtPeriodEnd': false,
-    updatedAt: new Date(),
-  });
-
-  console.log(`✅ Abonnement annulé pour ${userId}`);
-}
-
-// Gestion paiement réussi
-async function handleInvoicePaymentSucceeded(invoice: Stripe.Invoice) {
-  const subscriptionId = (invoice as any).subscription as string | null | undefined;
+// Relit l'abonnement chez Stripe : les événements peuvent arriver dans le désordre
+async function synchroniser(subscriptionId?: string) {
   if (!subscriptionId) return;
 
-  const subscription: Stripe.Subscription = await stripe.subscriptions.retrieve(subscriptionId);
+  const subscription = await stripe.subscriptions.retrieve(subscriptionId);
   const userId = subscription.metadata?.userId;
   if (!userId) return;
 
-  const currentPeriodEnd = (subscription as any).current_period_end as number | undefined;
-
-  await adminDb.collection('profiles').doc(userId).update({
-    'subscription.status': 'active',
-    'subscription.currentPeriodEnd': currentPeriodEnd
-      ? new Date(currentPeriodEnd * 1000)
-      : null,
-    updatedAt: new Date(),
-  });
-
-  console.log(`✅ Paiement réussi pour ${userId}`);
+  await enregistrerAbonnement(userId, subscription);
+  console.log(`✅ Abonnement synchronisé pour ${userId}: ${subscription.status}`);
 }
 
-// Gestion échec paiement
-async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
-  const subscriptionId = (invoice as any).subscription as string | null | undefined;
-  if (!subscriptionId) return;
+const idDe = (ref?: string | { id: string } | null) => (typeof ref === 'string' ? ref : ref?.id);
 
-  const subscription: Stripe.Subscription = await stripe.subscriptions.retrieve(subscriptionId);
-  const userId = subscription.metadata?.userId;
-  if (!userId) return;
-
-  await adminDb.collection('profiles').doc(userId).update({
-    'subscription.status': 'past_due',
-    updatedAt: new Date(),
-  });
-
-  console.log(`⚠️ Échec paiement pour ${userId}`);
-}
+// L'emplacement dépend de la version d'API choisie pour le webhook dans Stripe
+const abonnementDeLaFacture = (invoice: Stripe.Invoice) =>
+  idDe(invoice.parent?.subscription_details?.subscription ?? (invoice as any).subscription);

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import MentionEssai from '@/components/MentionEssai';
 import { FaArrowLeft, FaSave, FaTimes, FaCrown, FaLock } from 'react-icons/fa';
 import { useEmplacements } from '@/hooks/useEmplacements';
 import { useProject } from '@/contexts/ProjectContext';
@@ -127,9 +128,9 @@ export default function NouvelEmplacementPage() {
               Si vous ou un autre membre passez à Premium, tout le projet débloque les limites !
             </p>
 
-            <p className="text-xs text-gray-500 mt-4">
+            <MentionEssai className="text-xs text-gray-500 mt-4">
               ✨ Essai gratuit de 14 jours • Sans engagement
-            </p>
+            </MentionEssai>
           </div>
         </div>
       </div>

@@ -1,3 +1,5 @@
+import type { Abonnement } from '@/lib/abonnement';
+
 export interface Envie {
   id: string;
   projectId: string;
@@ -168,14 +170,8 @@ export interface UserProfile {
   salaireMensuel?: number;
   categoriesBudget?: BudgetCategory[];
 
-  // Abonnement (pour le futur)
-  subscription?: {
-    plan: 'free' | 'premium' | 'pro';
-    status: 'active' | 'inactive' | 'trial' | 'cancelled';
-    startDate?: Date;
-    endDate?: Date;
-    trialEndDate?: Date;
-  };
+  // Abonnement, écrit uniquement par le serveur
+  subscription?: Abonnement;
 
   // Préférences
   preferences?: {

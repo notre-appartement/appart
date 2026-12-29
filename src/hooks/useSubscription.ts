@@ -1,4 +1,5 @@
 import { useAuth } from '@/contexts/AuthContext';
+import { enEssai, essaiDisponible, planActif, statutActif } from '@/lib/abonnement';
 import { SUBSCRIPTION_PLANS, PlanFeature, SubscriptionPlan } from '@/config/subscription-plans';
 
 /**
@@ -7,41 +8,15 @@ import { SUBSCRIPTION_PLANS, PlanFeature, SubscriptionPlan } from '@/config/subs
 export const useSubscription = () => {
   const { profile } = useAuth();
 
-  // Plan actuel de l'utilisateur
-  const currentPlan: SubscriptionPlan = profile?.subscription?.plan || 'free';
+  // Plan dont l'utilisateur profite réellement (gratuit si l'abonnement est terminé ou impayé)
+  const currentPlan: SubscriptionPlan = planActif(profile?.subscription);
   const planConfig = SUBSCRIPTION_PLANS[currentPlan];
 
   /**
    * Vérifie si l'utilisateur a accès à une feature spécifique
    */
   const hasFeature = (feature: PlanFeature): boolean => {
-    let featureValue: number | boolean;
-
-    if (!profile) {
-      featureValue = SUBSCRIPTION_PLANS.free.features[feature];
-    } else {
-      const subscription = profile.subscription;
-      if (!subscription) {
-        featureValue = SUBSCRIPTION_PLANS.free.features[feature];
-      } else {
-        // Vérifier le statut de l'abonnement
-        if (subscription.status === 'inactive' || subscription.status === 'cancelled') {
-          featureValue = SUBSCRIPTION_PLANS.free.features[feature];
-        } else {
-          // Si en période d'essai, vérifier si elle est encore valide
-          if (subscription.status === 'trial' && subscription.trialEndDate) {
-            if (new Date() > subscription.trialEndDate) {
-              // Période d'essai expirée
-              featureValue = SUBSCRIPTION_PLANS.free.features[feature];
-            } else {
-              featureValue = planConfig.features[feature];
-            }
-          } else {
-            featureValue = planConfig.features[feature];
-          }
-        }
-      }
-    }
+    const featureValue: number | boolean = planConfig.features[feature];
 
     // Convertir en booléen : pour les nombres, -1 (illimité) = true, > 0 = true, sinon false
     if (typeof featureValue === 'boolean') {
@@ -120,14 +95,7 @@ export const useSubscription = () => {
   /**
    * Vérifier si l'utilisateur est en période d'essai
    */
-  const isOnTrial = (): boolean => {
-    if (!profile?.subscription) return false;
-    return (
-      profile.subscription.status === 'trial' &&
-      !!profile.subscription.trialEndDate &&
-      new Date() < profile.subscription.trialEndDate
-    );
-  };
+  const isOnTrial = (): boolean => enEssai(profile?.subscription);
 
   /**
    * Jours restants de la période d'essai
@@ -142,11 +110,7 @@ export const useSubscription = () => {
    * Vérifier si l'abonnement est actif
    */
   const isSubscriptionActive = (): boolean => {
-    if (!profile?.subscription) return false;
-    return (
-      profile.subscription.status === 'active' ||
-      (profile.subscription.status === 'trial' && isOnTrial())
-    );
+    return !!profile?.subscription && statutActif(profile.subscription.status);
   };
 
   /**
@@ -203,6 +167,7 @@ export const useSubscription = () => {
     getPlanLabel,
     getPlanColor,
     isOnTrial,
+    canStartTrial: essaiDisponible(profile?.subscription),
     trialDaysRemaining,
     isSubscriptionActive,
 

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import MentionEssai from '@/components/MentionEssai';
 import AuthGuard from '@/components/AuthGuard';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubscription } from '@/hooks/useSubscription';
@@ -324,9 +325,9 @@ export default function ProfilPage() {
             </div>
 
             {currentPlan === 'free' && (
-              <p className="text-xs text-gray-500 dark:text-gray-400 text-center mt-3">
+              <MentionEssai className="text-xs text-gray-500 dark:text-gray-400 text-center mt-3">
                 ✨ Essai gratuit de 14 jours • Sans engagement
-              </p>
+              </MentionEssai>
             )}
           </div>
         </div>

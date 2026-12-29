@@ -13,6 +13,7 @@ import {
 import { auth, db } from '@/lib/firebase';
 import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { UserProfile } from '@/types';
+import { lireAbonnement } from '@/lib/abonnement';
 
 interface AuthContextType {
   user: User | null;
@@ -56,13 +57,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           telephone: data.telephone,
           salaireMensuel: data.salaireMensuel,
           categoriesBudget: data.categoriesBudget,
-          subscription: data.subscription ? {
-            plan: data.subscription.plan,
-            status: data.subscription.status,
-            startDate: data.subscription.startDate?.toDate(),
-            endDate: data.subscription.endDate?.toDate(),
-            trialEndDate: data.subscription.trialEndDate?.toDate(),
-          } : {
+          subscription: lireAbonnement(data.subscription) ?? {
             plan: 'free',
             status: 'active',
             startDate: new Date(),

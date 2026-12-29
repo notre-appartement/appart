@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import MentionEssai from '@/components/MentionEssai';
 import { FaCrown, FaLock, FaRocket } from 'react-icons/fa';
 import { useSubscription } from '@/hooks/useSubscription';
 import { PlanFeature } from '@/config/subscription-plans';
@@ -85,9 +86,9 @@ export default function PremiumFeature({
               {currentPlan === 'free' ? `Découvrir ${planName}` : `Passer à ${planName}`}
             </Link>
 
-            <p className="text-xs text-gray-500">
+            <MentionEssai className="text-xs text-gray-500">
               ✨ Essai gratuit de 14 jours • Sans engagement
-            </p>
+            </MentionEssai>
           </div>
         </div>
       </div>

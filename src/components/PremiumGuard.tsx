@@ -4,6 +4,7 @@ import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { FaCrown, FaSpinner } from 'react-icons/fa';
 import Link from 'next/link';
+import MentionEssai from '@/components/MentionEssai';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useProjectLimits } from '@/hooks/useProjectLimits';
 import { useProject } from '@/contexts/ProjectContext';
@@ -116,9 +117,9 @@ export default function PremiumGuard({
             </div>
 
             {/* Essai gratuit */}
-            <p className="premium-guard-note text-xs mt-6">
+            <MentionEssai className="premium-guard-note text-xs mt-6">
               ✨ Essai gratuit de 14 jours • Sans engagement • Annulation en 1 clic
-            </p>
+            </MentionEssai>
           </div>
         </div>
       </div>

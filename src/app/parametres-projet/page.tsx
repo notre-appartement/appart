@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import MentionEssai from '@/components/MentionEssai';
 import { useProject } from '@/contexts/ProjectContext';
 import { useProjects } from '@/hooks/useProjects';
 import { useAuth } from '@/contexts/AuthContext';
@@ -366,9 +367,9 @@ export default function ParametresProjetPage() {
                         <FaCrown />
                         Passer à Premium pour débloquer le projet
                       </Link>
-                      <p className="text-xs text-gray-600 dark:text-gray-300 mt-2">
+                      <MentionEssai className="text-xs text-gray-600 dark:text-gray-300 mt-2">
                         ✨ Essai gratuit 14 jours • Débloque immédiatement tout le projet
-                      </p>
+                      </MentionEssai>
                     </div>
                   )}
 

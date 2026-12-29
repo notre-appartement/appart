@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import MentionEssai from '@/components/MentionEssai';
 import toast from 'react-hot-toast';
 import { useProjects } from '@/hooks/useProjects';
 import { useProject } from '@/contexts/ProjectContext';
@@ -152,9 +153,9 @@ export default function ProjetsPage() {
                       <FaCrown />
                       Passer à {currentPlan === 'free' ? 'Premium' : 'Pro'}
                     </Link>
-                    <p className="text-xs text-gray-500 mt-3">
+                    <MentionEssai className="text-xs text-gray-500 mt-3">
                       ✨ Essai gratuit de 14 jours
-                    </p>
+                    </MentionEssai>
                   </div>
                 </div>
               )
