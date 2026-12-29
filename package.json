@@ -2,9 +2,6 @@
   "name": "appart-finder",
   "version": "0.1.0",
   "private": true,
-  "engines": {
-    "node": "24.x"
-  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -19,10 +16,11 @@
     "test:firebase-admin": "node test-firebase-admin.js"
   },
   "dependencies": {
+    "@dataconnect/generated": "file:src/dataconnect-generated",
     "@stripe/stripe-js": "^8.6.3",
     "date-fns": "^2.30.0",
-    "firebase": "^13.5.1",
-    "firebase-admin": "^14.7.0",
+    "firebase": "^10.7.0",
+    "firebase-admin": "^12.0.0",
     "framer-motion": "^12.28.1",
     "leaflet": "^1.9.4",
     "next": "^16.5.3",
