@@ -52,7 +52,7 @@ Une application moderne et collaborative conçue pour organiser une recherche d'
 ## 🚀 Installation & Configuration
 
 ### Prérequis
-*   Node.js 20.9 ou supérieur
+*   Node.js 24.12 ou supérieur (24.x)
 *   Un projet Firebase configuré
 
 ### Installation
