@@ -67,3 +67,33 @@ jobs:
       - run: npm install -g firebase-tools@15.3.1
       - run: npm --prefix tests/rules ci
       - run: npm run test:rules
+
+  fonction-import:
+    name: Fonction d'import d'annonces
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: functions
+    env:
+      # Teste avec le Chromium de production, fourni par @sparticuz/chromium
+      PUPPETEER_SKIP_DOWNLOAD: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - name: Tests
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee test.log
+      - name: Résumé de l'échec
+        if: failure()
+        run: |
+          resume="$(grep -E '✖|Error|ERROR|WARNING' test.log | cut -c1-600 | head -20 || true)"
+          resume="${resume//'%'/%25}"
+          echo "::error title=Fonction d'import::${resume//$'\n'/%0A}"

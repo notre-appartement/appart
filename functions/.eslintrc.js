@@ -21,6 +21,7 @@ module.exports = {
     "/lib/**/*", // Ignore built files.
     "/generated/**/*", // Ignore generated files.
     "/scripts/**/*", // Ignore scripts directory.
+    "/test/**/*", // Tests en JavaScript simple.
   ],
   plugins: [
     "@typescript-eslint",

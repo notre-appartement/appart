@@ -83,6 +83,8 @@ GitHub lance le build et tous les tests à chaque envoi (`.github/workflows/test
 
 `npm run build` puis `npm run test:routes` : routes serveur, avec le réglage Node.js de Vercel (variables d'environnement requises).
 
+`npm --prefix functions test` : fonction d'import, avec de fausses annonces.
+
 Les règles Firestore et Storage sont testées dans l'émulateur, sans accès à la production. Prérequis : Java 21 ou plus et [Firebase CLI](https://firebase.google.com/docs/cli).
 ```bash
 npm --prefix tests/rules ci   # la première fois

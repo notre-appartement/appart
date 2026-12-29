@@ -221,7 +221,7 @@ export const importAppartement = onRequest(
 
         launchOptions.args = [...(chromium.args || []), ...(launchOptions.args || [])];
         launchOptions.executablePath = executablePath;
-        launchOptions.headless = chromium.headless;
+        launchOptions.headless = "shell"; // Seul mode fourni par @sparticuz/chromium
       }
       // En local, puppeteer utilisera le Chromium qu'il a téléchargé
 
