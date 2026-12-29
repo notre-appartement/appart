@@ -15,6 +15,21 @@ jobs:
     name: Types, build et tests unitaires
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      NEXT_PUBLIC_FIREBASE_API_KEY: demo
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: demo.example.com
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: demo-appart
+      NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: demo-appart
+      NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: demo
+      NEXT_PUBLIC_FIREBASE_APP_ID: demo
+      NEXT_PUBLIC_STRIPE_PRICE_PREMIUM_MONTHLY: demo_premium
+      NEXT_PUBLIC_STRIPE_PRICE_PRO_MONTHLY: demo_pro
+      FIREBASE_PROJECT_ID: demo-appart
+      FIREBASE_CLIENT_EMAIL: demo@demo-appart.iam.gserviceaccount.com
+      STRIPE_SECRET_KEY: demo
+      STRIPE_WEBHOOK_SECRET: demo
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -23,25 +38,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:unit
-      - name: Build (valeurs factices, aucun accès à la production)
-        env:
-          NEXT_TELEMETRY_DISABLED: 1
-          NEXT_PUBLIC_APP_URL: http://localhost:3000
-          NEXT_PUBLIC_FIREBASE_API_KEY: demo
-          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: demo.example.com
-          NEXT_PUBLIC_FIREBASE_PROJECT_ID: demo-appart
-          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: demo-appart
-          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: demo
-          NEXT_PUBLIC_FIREBASE_APP_ID: demo
-          NEXT_PUBLIC_STRIPE_PRICE_PREMIUM_MONTHLY: demo_premium
-          NEXT_PUBLIC_STRIPE_PRICE_PRO_MONTHLY: demo_pro
-          FIREBASE_PROJECT_ID: demo-appart
-          FIREBASE_CLIENT_EMAIL: demo@demo-appart.iam.gserviceaccount.com
-          STRIPE_SECRET_KEY: demo
-          STRIPE_WEBHOOK_SECRET: demo
+      - name: Build et routes serveur (valeurs factices, aucun accès à la production)
         run: |
           # Clé jetable : le SDK Admin vérifie son format au démarrage
-          FIREBASE_PRIVATE_KEY="$(openssl genpkey -algorithm RSA 2>/dev/null)" npm run build
+          export FIREBASE_PRIVATE_KEY="$(openssl genpkey -algorithm RSA 2>/dev/null)"
+          npm run build
+          npm run test:routes
 
   regles:
     name: Règles Firestore et Storage

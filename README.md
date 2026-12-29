@@ -52,7 +52,7 @@ Une application moderne et collaborative conçue pour organiser une recherche d'
 ## 🚀 Installation & Configuration
 
 ### Prérequis
-*   Node.js 20.9 ou supérieur
+*   Node.js 24.12 ou supérieur (24.x)
 *   Un projet Firebase configuré
 
 ### Installation
@@ -80,6 +80,8 @@ Une application moderne et collaborative conçue pour organiser une recherche d'
 GitHub lance le build et tous les tests à chaque envoi (`.github/workflows/tests.yml`).
 
 `npm run test:unit` : tests unitaires (Node.js 22.18 ou plus).
+
+`npm run build` puis `npm run test:routes` : routes serveur, avec le réglage Node.js de Vercel (variables d'environnement requises).
 
 Les règles Firestore et Storage sont testées dans l'émulateur, sans accès à la production. Prérequis : Java 21 ou plus et [Firebase CLI](https://firebase.google.com/docs/cli).
 ```bash
