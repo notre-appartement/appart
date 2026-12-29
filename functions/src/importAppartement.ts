@@ -41,6 +41,21 @@ function buildGcsConsoleUrl(bucketName: string, objectPath: string): string {
     `${bucketName}/${encodedObjectPath}?project=${encodeURIComponent(projectId)}`;
 }
 
+/**
+ * Vérifie qu'une URL https pointe bien vers un domaine (ou un de ses sous-domaines).
+ * @param {string} value
+ * @param {string} domain
+ * @return {boolean}
+ */
+function isUrlOnDomain(value: string, domain: string): boolean {
+  try {
+    const {protocol, hostname} = new URL(value);
+    return protocol === "https:" && (hostname === domain || hostname.endsWith(`.${domain}`));
+  } catch {
+    return false;
+  }
+}
+
 interface ImportRequest {
   url: string;
 }
@@ -147,11 +162,11 @@ export const importAppartement = onRequest(
 
     // Détecter le site
     let siteType: "leboncoin" | "seloger" | "pap" | "unknown" = "unknown";
-    if (url.includes("leboncoin.fr")) {
+    if (isUrlOnDomain(url, "leboncoin.fr")) {
       siteType = "leboncoin";
-    } else if (url.includes("seloger.com")) {
+    } else if (isUrlOnDomain(url, "seloger.com")) {
       siteType = "seloger";
-    } else if (url.includes("pap.fr")) {
+    } else if (isUrlOnDomain(url, "pap.fr")) {
       siteType = "pap";
     } else {
       res.status(400).json({
@@ -272,6 +287,17 @@ export const importAppartement = onRequest(
       const initialPageTitle = await page.title();
       const initialPageUrl = page.url();
       logger.info(`Page chargée - Titre: ${initialPageTitle}, URL: ${initialPageUrl}`);
+
+      // Une redirection a pu mener hors du site : ne rien lire ni renvoyer dans ce cas
+      const allowedDomain = {leboncoin: "leboncoin.fr", seloger: "seloger.com", pap: "pap.fr"}[siteType];
+      if (!isUrlOnDomain(initialPageUrl, allowedDomain)) {
+        res.status(400).json({
+          success: false,
+          error: "La page a redirigé vers un autre site. Utilisez le formulaire manuel.",
+          requiresManualInput: true,
+        });
+        return;
+      }
 
       // Prendre une capture d'écran pour déboguer
       try {

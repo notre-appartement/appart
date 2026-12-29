@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAuth } from 'firebase-admin/auth';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { randomUUID } from 'crypto';
+import { getStorage } from 'firebase-admin/storage';
 import { getFunctions, connectFunctionsEmulator } from 'firebase/functions';
-import { storage } from '@/lib/firebase';
 import { adminDb } from '@/lib/firebase-admin';
+import { authenticate } from '@/lib/api-auth';
+import { getBestPlan, memberProfileRefs } from '@/lib/project-server';
+import { SUBSCRIPTION_PLANS } from '@/config/subscription-plans';
 import { FieldValue } from 'firebase-admin/firestore';
-import { Appartement } from '@/types';
 
 interface ImportData {
   titre: string;
@@ -25,57 +26,48 @@ interface ImportData {
   lienAnnonce: string;
 }
 
+// Comparer le nom d'hôte, pas l'URL entière : "http://interne/?leboncoin.fr" doit être refusé
+function isHttpsUrlOn(value: unknown, domains: string[]): value is string {
+  if (typeof value !== 'string') return false;
+  try {
+    const { protocol, hostname } = new URL(value);
+    return protocol === 'https:' && domains.some(d => hostname === d || hostname.endsWith(`.${d}`));
+  } catch {
+    return false;
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
     // Parser le body en premier (req.json() ne peut être appelé qu'une fois)
     const body = await req.json();
-    const { url, projectId, userId, userName } = body;
+    const { url, projectId, userName } = body;
 
-    if (!url || !projectId || !userId) {
-      return NextResponse.json(
-        { error: 'URL, projectId et userId requis' },
-        { status: 400 }
-      );
+    const user = await authenticate(req);
+    if (!user) {
+      return NextResponse.json({ error: 'Non authentifié' }, { status: 401 });
+    }
+    const userId = user.uid;
+    const token = req.headers.get('Authorization')!.slice('Bearer '.length);
+
+    if (typeof projectId !== 'string' || !projectId || projectId.includes('/')) {
+      return NextResponse.json({ error: 'projectId requis' }, { status: 400 });
+    }
+    if (!isHttpsUrlOn(url, ['leboncoin.fr', 'seloger.com', 'pap.fr'])) {
+      return NextResponse.json({ error: 'URL non supportée' }, { status: 400 });
     }
 
-    // Vérifier l'authentification
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return NextResponse.json(
-        { error: 'Non authentifié' },
-        { status: 401 }
-      );
+    // L'Admin SDK contourne les règles Firestore : vérifier l'appartenance et la limite ici
+    const projet = (await adminDb.collection('projets').doc(projectId).get()).data();
+    if (!projet?.membresUids?.includes(userId)) {
+      return NextResponse.json({ error: 'Projet introuvable' }, { status: 404 });
     }
-
-    const token = authHeader.split('Bearer ')[1];
-
-    // Vérifier le token avec Firebase Admin
-    let decodedToken;
-    try {
-      const adminAuth = getAuth();
-      decodedToken = await adminAuth.verifyIdToken(token);
-    } catch (error: any) {
-      // En développement avec émulateur, on peut être plus permissif
-      if (process.env.NODE_ENV === 'development' && process.env.FIREBASE_AUTH_EMULATOR_HOST) {
-        console.warn('Mode émulateur détecté, vérification du token ignorée');
-        // Créer un token décodé factice pour continuer avec l'userId du body
-        decodedToken = { uid: userId } as any;
-      } else {
-        console.error('Erreur de vérification du token:', error.message);
-        return NextResponse.json(
-          { error: `Token invalide: ${error.message}` },
-          { status: 401 }
-        );
-      }
-    }
-
-    // Vérifier que l'userId correspond au token (sauf en mode émulateur)
-    if (process.env.NODE_ENV !== 'development' || !process.env.FIREBASE_AUTH_EMULATOR_HOST) {
-      if (userId !== decodedToken.uid) {
-        return NextResponse.json(
-          { error: 'Utilisateur non autorisé' },
-          { status: 403 }
-        );
+    const profiles = await adminDb.getAll(...memberProfileRefs(projet.membresUids));
+    const maxAppartements = SUBSCRIPTION_PLANS[getBestPlan(profiles.map(p => p.data()))].features.maxAppartements;
+    if (maxAppartements !== -1) {
+      const existing = await adminDb.collection('appartements').where('projectId', '==', projectId).count().get();
+      if (existing.data().count >= maxAppartements) {
+        return NextResponse.json({ error: `Limite de ${maxAppartements} appartements atteinte` }, { status: 403 });
       }
     }
 
@@ -199,6 +191,9 @@ export async function POST(req: NextRequest) {
     const importData = response.data;
     console.log('Données importées:', JSON.stringify(importData, null, 2));
 
+    // Les photos sont rangées sous l'ID de l'appartement, comme l'exigent les règles Storage
+    const docRef = adminDb.collection('appartements').doc();
+
     // Télécharger les photos vers Firebase Storage
     const photoUrls: string[] = [];
     const photos = Array.isArray(importData.photos) ? importData.photos : [];
@@ -226,9 +221,10 @@ export async function POST(req: NextRequest) {
         } else {
           // Sinon, télécharger depuis l'URL (fallback)
           const photoUrl = typeof photo === "string" ? photo : (photo as any).url;
-          if (!photoUrl) continue;
+          if (!isHttpsUrlOn(photoUrl, ['leboncoin.fr'])) continue;
 
           const imageResponse = await fetch(photoUrl, {
+            redirect: 'error',
             headers: {
               'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
               'Referer': 'https://www.leboncoin.fr/',
@@ -261,12 +257,16 @@ export async function POST(req: NextRequest) {
         const timestamp = Date.now();
         const random = Math.random().toString(36).substring(7);
         const extension = mimeType.split('/')[1] || 'jpg';
-        const fileName = `appartements/${projectId}/${timestamp}-${random}.${extension}`;
-        const storageRef = ref(storage, fileName);
+        const fileName = `appartements/${docRef.id}/${timestamp}-${random}.${extension}`;
+        const downloadToken = randomUUID();
 
-        // Upload vers Firebase Storage
-        await uploadBytes(storageRef, blob);
-        const downloadUrl = await getDownloadURL(storageRef);
+        // Upload avec l'Admin SDK : le serveur n'a pas de session Firebase côté client
+        const bucket = getStorage().bucket(process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET);
+        await bucket.file(fileName).save(Buffer.from(await blob.arrayBuffer()), {
+          contentType: mimeType,
+          metadata: { metadata: { firebaseStorageDownloadTokens: downloadToken } },
+        });
+        const downloadUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(fileName)}?alt=media&token=${downloadToken}`;
         photoUrls.push(downloadUrl);
         console.log(`Photo uploadée avec succès: ${downloadUrl}`);
       } catch (error: any) {
@@ -275,7 +275,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    console.log(`${photoUrls.length} photos téléchargées sur ${importData.photos.length} tentatives`);
+    console.log(`${photoUrls.length} photos téléchargées sur ${photos.length} tentatives`);
 
     // Créer l'appartement dans Firestore
     // Ne pas inclure les champs undefined (Firestore ne les accepte pas)
@@ -318,7 +318,6 @@ export async function POST(req: NextRequest) {
     }
 
     // Utiliser Admin SDK pour créer le document (contourne les règles Firestore)
-    const docRef = adminDb.collection('appartements').doc();
     await docRef.set(appartementData);
 
     return NextResponse.json({

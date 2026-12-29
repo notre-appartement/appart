@@ -10,10 +10,10 @@ import {
   where,
   orderBy,
   Timestamp,
-  getDoc,
-  getDocs
+  getDoc
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { apiFetch } from '@/lib/api-client';
 import { useAuth } from '@/contexts/AuthContext';
 import { Projet, ProjetMembre } from '@/types';
 
@@ -123,46 +123,11 @@ export function useProjects() {
     if (!user) throw new Error('Vous devez être connecté');
 
     try {
-      // Chercher le projet avec ce code d'invitation
-      const q = query(
-        collection(db, 'projets'),
-        where('inviteCode', '==', inviteCode.toUpperCase())
+      // Le serveur vérifie le code et la limite de membres
+      const { projetId } = await apiFetch<{ projetId: string }>(
+        '/api/projets/rejoindre', 'POST', { inviteCode }
       );
-
-      const snapshot = await getDocs(q);
-
-      if (snapshot.empty) {
-        throw new Error('Code d\'invitation invalide');
-      }
-
-      const projetDoc = snapshot.docs[0];
-      const projetData = projetDoc.data() as Projet;
-
-      // Vérifier si l'utilisateur est déjà membre
-      const dejaMembre = projetData.membres.some(m => m.uid === user.uid);
-      if (dejaMembre) {
-        return projetDoc.id; // Déjà membre, on retourne juste l'ID
-      }
-
-      // Ajouter l'utilisateur comme membre
-      const nouveauMembre: ProjetMembre = {
-        uid: user.uid,
-        name: displayName || user.email || 'Utilisateur',
-        email: user.email || '',
-        isAdmin: false, // Les nouveaux membres ne sont pas admin par défaut
-        joinedAt: new Date(),
-      };
-
-      // Mettre à jour membres et membresUids
-      const newMembresUids = [...(projetData.membresUids || []), user.uid];
-
-      await updateDoc(doc(db, 'projets', projetDoc.id), {
-        membres: [...projetData.membres, nouveauMembre],
-        membresUids: newMembresUids,
-        updatedAt: Timestamp.now(),
-      });
-
-      return projetDoc.id;
+      return projetId;
     } catch (err: any) {
       console.error('Erreur lors de la jonction au projet:', err);
       throw err;
@@ -226,26 +191,7 @@ export function useProjects() {
     if (!user) throw new Error('Vous devez être connecté');
 
     try {
-      const projet = await getProjet(projetId);
-      if (!projet) throw new Error('Projet introuvable');
-
-      const newMembres = projet.membres.filter(m => m.uid !== user.uid);
-
-      // Si c'est le dernier membre, supprimer le projet
-      if (newMembres.length === 0) {
-        await deleteProjet(projetId);
-      } else {
-        // Mettre à jour membresUids et adminsUids
-        const newMembresUids = newMembres.map(m => m.uid);
-        const newAdminsUids = newMembres.filter(m => m.isAdmin).map(m => m.uid);
-
-        await updateDoc(doc(db, 'projets', projetId), {
-          membres: newMembres,
-          membresUids: newMembresUids,
-          adminsUids: newAdminsUids,
-          updatedAt: Timestamp.now(),
-        });
-      }
+      await apiFetch(`/api/projets/${projetId}/quitter`, 'POST');
     } catch (err: any) {
       console.error('Erreur lors de la sortie du projet:', err);
       throw err;

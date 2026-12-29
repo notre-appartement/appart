@@ -16,6 +16,16 @@ import { useAuth } from '@/contexts/AuthContext';
 
 export type DeletionMode = 'permanent' | 'archive' | 'anonymize';
 
+// Firestore limite les documents lus par les règles à 20 par batch, et chaque
+// checklist fait lire son appartement : on les supprime donc par petits lots.
+async function deleteChecklists(checklistIds: string[]) {
+  for (let i = 0; i < checklistIds.length; i += 10) {
+    const batch = writeBatch(db);
+    checklistIds.slice(i, i + 10).forEach(id => batch.delete(doc(db, 'checklists', id)));
+    await batch.commit();
+  }
+}
+
 export const useProjectDeletion = () => {
   const [loading, setLoading] = useState(false);
   const { user } = useAuth();
@@ -54,6 +64,9 @@ export const useProjectDeletion = () => {
       const appartementsRef = collection(db, 'appartements');
       const q = query(appartementsRef, where('projectId', '==', projectId));
       const snapshot = await getDocs(q);
+
+      // Notes de visite personnelles, à supprimer tant que l'appartement est lié au projet
+      await deleteChecklists(snapshot.docs.map(d => d.data().checklistId).filter(Boolean));
 
       const batch = writeBatch(db);
       let count = 0;
@@ -156,11 +169,9 @@ export const useProjectDeletion = () => {
         const appartementsSnapshot = await getDocs(appartementsQuery);
 
         // Supprimer les checklists associées
+        await deleteChecklists(appartementsSnapshot.docs.map(d => d.data().checklistId).filter(Boolean));
+
         for (const docSnap of appartementsSnapshot.docs) {
-          const appartData = docSnap.data();
-          if (appartData.checklistId) {
-            batch.delete(doc(db, 'checklists', appartData.checklistId));
-          }
           batch.delete(doc(db, 'appartements', docSnap.id));
           totalDeleted++;
         }
