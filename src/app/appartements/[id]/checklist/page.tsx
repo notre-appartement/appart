@@ -172,7 +172,7 @@ export default function ChecklistPage() {
                   <span>{appartement.titre}</span>
                 </p>
                 <p className="text-sm text-gray-500 mt-1">
-                  {appartement.adresse}, {appartement.ville}
+                  {appartement.adresse && `${appartement.adresse}, `}{appartement.ville}
                 </p>
               </div>
 

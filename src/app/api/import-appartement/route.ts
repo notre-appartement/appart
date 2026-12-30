@@ -6,6 +6,7 @@ import { adminDb } from '@/lib/firebase-admin';
 import { authenticate } from '@/lib/api-auth';
 import { getBestPlan, memberProfileRefs } from '@/lib/project-server';
 import { SUBSCRIPTION_PLANS } from '@/config/subscription-plans';
+import { estUrlHttpsSur } from '@/lib/url';
 import { FieldValue } from 'firebase-admin/firestore';
 
 interface ImportData {
@@ -26,17 +27,6 @@ interface ImportData {
   lienAnnonce: string;
 }
 
-// Comparer le nom d'hôte, pas l'URL entière : "http://interne/?leboncoin.fr" doit être refusé
-function isHttpsUrlOn(value: unknown, domains: string[]): value is string {
-  if (typeof value !== 'string') return false;
-  try {
-    const { protocol, hostname } = new URL(value);
-    return protocol === 'https:' && domains.some(d => hostname === d || hostname.endsWith(`.${d}`));
-  } catch {
-    return false;
-  }
-}
-
 export async function POST(req: NextRequest) {
   try {
     // Parser le body en premier (req.json() ne peut être appelé qu'une fois)
@@ -53,7 +43,7 @@ export async function POST(req: NextRequest) {
     if (typeof projectId !== 'string' || !projectId || projectId.includes('/')) {
       return NextResponse.json({ error: 'projectId requis' }, { status: 400 });
     }
-    if (!isHttpsUrlOn(url, ['leboncoin.fr'])) {
+    if (!estUrlHttpsSur(url, ['leboncoin.fr'])) {
       return NextResponse.json({ error: 'Seuls les liens LeBonCoin sont acceptés' }, { status: 400 });
     }
 
@@ -221,7 +211,7 @@ export async function POST(req: NextRequest) {
         } else {
           // Sinon, télécharger depuis l'URL (fallback)
           const photoUrl = typeof photo === "string" ? photo : (photo as any).url;
-          if (!isHttpsUrlOn(photoUrl, ['leboncoin.fr'])) continue;
+          if (!estUrlHttpsSur(photoUrl, ['leboncoin.fr'])) continue;
 
           const imageResponse = await fetch(photoUrl, {
             redirect: 'error',

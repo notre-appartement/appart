@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import MentionEssai from '@/components/MentionEssai';
 import toast from 'react-hot-toast';
-import { FaArrowLeft, FaSave, FaTimes, FaCrown, FaLock } from 'react-icons/fa';
+import { FaArrowLeft, FaCheck, FaSave, FaTimes, FaCrown, FaLock } from 'react-icons/fa';
 import { useAppartements } from '@/hooks/useAppartements';
 import { useProject } from '@/contexts/ProjectContext';
 import { useProjectLimits } from '@/hooks/useProjectLimits';
@@ -13,6 +13,8 @@ import { StarRating } from '@/components/StarRating';
 import { geocodeAddressWithRetry } from '@/lib/geocoding';
 import { uploadMultipleImages } from '@/lib/storage';
 import { CLE_ANNONCE } from '@/lib/annonce';
+import { MAX_PHOTOS_ANNONCE } from '@/lib/url';
+import { useAuth } from '@/contexts/AuthContext';
 
 // Calculer la note globale à partir des notes détaillées
 function calculateGlobalNote(notes: { luminosite: number; bruit: number; etat: number; quartier: number; proximite: number }): number {
@@ -24,6 +26,7 @@ function calculateGlobalNote(notes: { luminosite: number; bruit: number; etat: n
 
 export default function NouvelAppartementPage() {
   const router = useRouter();
+  const { user } = useAuth();
   const { addAppartement, updateAppartement, appartements } = useAppartements();
   const { currentProject, loading: projectLoading } = useProject();
   const { canAddAppartement, getLimitMessage, planConfig, projectPlan, loading: limitsLoading } = useProjectLimits(currentProject);
@@ -74,13 +77,42 @@ export default function NouvelAppartementPage() {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [prerempli, setPrerempli] = useState(false);
+  const [photosAnnonce, setPhotosAnnonce] = useState<string[]>([]);
+  const [photosChoisies, setPhotosChoisies] = useState<string[]>([]);
+
+  const basculerPhoto = (url: string) => {
+    if (photosChoisies.includes(url)) {
+      setPhotosChoisies(photosChoisies.filter(u => u !== url));
+    } else if (photosChoisies.length < MAX_PHOTOS_ANNONCE) {
+      setPhotosChoisies([...photosChoisies, url]);
+    } else {
+      toast.error(`${MAX_PHOTOS_ANNONCE} photos maximum`);
+    }
+  };
+
+  const copierPhotosAnnonce = async (appartementId: string): Promise<string[]> => {
+    if (photosChoisies.length === 0) return [];
+    try {
+      const reponse = await fetch(`/api/appartements/${appartementId}/photos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user?.getIdToken()}` },
+        body: JSON.stringify({ urls: photosChoisies }),
+      });
+      return reponse.ok ? (await reponse.json()).photos : [];
+    } catch (err) {
+      console.error('Photos de l\'annonce non copiées:', err);
+      return [];
+    }
+  };
 
   // Reprendre l'annonce collée sur la page d'import
   useEffect(() => {
     const annonce = sessionStorage.getItem(CLE_ANNONCE);
     if (!annonce) return;
     sessionStorage.removeItem(CLE_ANNONCE);
-    setFormData(actuel => ({ ...actuel, ...JSON.parse(annonce) }));
+    const { champs, photos } = JSON.parse(annonce);
+    setFormData(actuel => ({ ...actuel, ...champs }));
+    setPhotosAnnonce(photos);
     setPrerempli(true);
   }, []);
 
@@ -90,7 +122,7 @@ export default function NouvelAppartementPage() {
 
     try {
       // 1. Géolocaliser l'adresse
-      const fullAddress = `${formData.adresse}, ${formData.codePostal} ${formData.ville}`;
+      const fullAddress = [formData.adresse, `${formData.codePostal} ${formData.ville}`].filter(Boolean).join(', ');
       const coordinates = await geocodeAddressWithRetry(fullAddress);
 
       const dataToSubmit: any = {
@@ -119,10 +151,13 @@ export default function NouvelAppartementPage() {
       const appartementId = await addAppartement(dataToSubmit);
 
       // 3. Upload des images. En cas d'échec, l'appartement reste enregistré.
-      if (selectedFiles.length > 0) {
+      if (selectedFiles.length > 0 || photosChoisies.length > 0) {
         try {
-          const photos = await uploadMultipleImages(selectedFiles, `appartements/${appartementId}`);
-          await updateAppartement(appartementId, { photos });
+          const copiees = await copierPhotosAnnonce(appartementId);
+          const manquantes = photosChoisies.length - copiees.length;
+          if (manquantes > 0) toast.error(`Photos de l'annonce non récupérées : ${manquantes}`);
+          const envoyees = await uploadMultipleImages(selectedFiles, `appartements/${appartementId}`);
+          await updateAppartement(appartementId, { photos: [...copiees, ...envoyees] });
         } catch (err) {
           console.error(err);
           toast.error('Appartement ajouté, mais les photos n\'ont pas pu être envoyées');
@@ -269,7 +304,7 @@ export default function NouvelAppartementPage() {
         {prerempli && (
           <div role="status" className="mb-6 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 text-sm text-blue-800 dark:text-blue-200">
             <strong>Formulaire rempli à partir de l'annonce.</strong> Vérifiez chaque valeur, surtout le loyer et les
-            charges, puis complétez l'adresse et ajoutez vos photos.
+            charges, puis choisissez les photos.
           </div>
         )}
 
@@ -296,7 +331,7 @@ export default function NouvelAppartementPage() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
-                  Adresse *
+                  Adresse (facultatif : sans rue, la carte utilise la ville)
                 </label>
                 <input
                   type="text"
@@ -304,7 +339,6 @@ export default function NouvelAppartementPage() {
                   onChange={(e) => setFormData({ ...formData, adresse: e.target.value })}
                   className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   placeholder="12 rue de la République"
-                  required
                 />
               </div>
 
@@ -533,6 +567,35 @@ export default function NouvelAppartementPage() {
                 Ajoutez des photos de l'appartement (max 10 photos, 5MB chacune)
               </p>
 
+              {photosAnnonce.length > 0 && (
+                <fieldset className="mt-4">
+                  <legend className="text-sm text-gray-700 dark:text-gray-200 mb-2">
+                    Photos trouvées dans l'annonce : cliquez sur celles à garder ({photosChoisies.length}/{MAX_PHOTOS_ANNONCE})
+                  </legend>
+                  <div className="grid grid-cols-3 md:grid-cols-5 gap-3">
+                    {photosAnnonce.map((url, index) => {
+                      const choisie = photosChoisies.includes(url);
+                      return (
+                        <button
+                          key={url}
+                          type="button"
+                          aria-pressed={choisie}
+                          aria-label={`Photo ${index + 1} de l'annonce`}
+                          onClick={() => basculerPhoto(url)}
+                          className={`relative aspect-square rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-700 border-4 ${choisie ? 'border-blue-600' : 'border-transparent opacity-70 hover:opacity-100'}`}
+                        >
+                          <img src={url} alt="" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                          {choisie && (
+                            <span className="absolute top-1 right-1 bg-blue-600 text-white rounded-full p-1.5">
+                              <FaCheck className="text-xs" />
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              )}
               {imageUrls.length > 0 && (
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-4">
                   {imageUrls.map((url, index) => (

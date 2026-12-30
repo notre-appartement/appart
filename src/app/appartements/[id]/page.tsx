@@ -148,7 +148,7 @@ export default function AppartementDetailsPage() {
               </h1>
               <p className="text-gray-600 dark:text-gray-300 flex items-center">
                 <FaMapMarkerAlt className="mr-2" />
-                {appartement.adresse}, {appartement.codePostal} {appartement.ville}
+                {appartement.adresse && `${appartement.adresse}, `}{appartement.codePostal} {appartement.ville}
               </p>
             </div>
             <div className="flex space-x-2">

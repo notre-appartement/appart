@@ -15,6 +15,7 @@ const attendus = [
   ['POST', '/api/projets/abc/quitter', 401],
   ['POST', '/api/projets/rejoindre', 401],
   ['POST', '/api/import-appartement', 401],
+  ['POST', '/api/appartements/abc/photos', 401],
   ['POST', '/api/stripe/create-checkout-session', 401],
   ['POST', '/api/stripe/cancel-subscription', 401],
   ['POST', '/api/stripe/webhook', 400],

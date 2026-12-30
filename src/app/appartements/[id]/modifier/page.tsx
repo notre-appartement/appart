@@ -140,7 +140,7 @@ export default function ModifierAppartementPage() {
 
     try {
       // Géolocaliser l'adresse (si elle a changé)
-      const fullAddress = `${formData.adresse}, ${formData.codePostal} ${formData.ville}`;
+      const fullAddress = [formData.adresse, `${formData.codePostal} ${formData.ville}`].filter(Boolean).join(', ');
       const coordinates = await geocodeAddressWithRetry(fullAddress);
 
       const dataToUpdate: any = {
@@ -248,7 +248,7 @@ export default function ModifierAppartementPage() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
-                  Adresse *
+                  Adresse (facultatif : sans rue, la carte utilise la ville)
                 </label>
                 <input
                   type="text"
@@ -256,7 +256,6 @@ export default function ModifierAppartementPage() {
                   onChange={(e) => setFormData({ ...formData, adresse: e.target.value })}
                   className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   placeholder="12 rue de la République"
-                  required
                 />
               </div>
 

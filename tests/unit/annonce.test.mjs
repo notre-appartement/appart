@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lireAnnonce } from '../../src/lib/annonce.ts';
+import { lireAnnonce, lirePhotos } from '../../src/lib/annonce.ts';
 
 const verifier = (texte, attendu) => {
   const lue = lireAnnonce(texte);
@@ -113,4 +113,27 @@ Rez-de-chaussée`, {
 
 test('annonce de vente : aucun loyer inventé', () => {
   verifier('Appartement 3 pièces 65 m²\n250 000 €\nLyon 69003', { prix: undefined, surface: 65 });
+});
+
+test('rue sans numéro : seulement une vraie adresse', () => {
+  verifier('Studio 20 m²\nRue Paul Bert\nLyon 69003', { adresse: 'Rue Paul Bert', ville: 'Lyon' });
+  verifier('Appartement situé avenue de la République, au 2e étage', { adresse: 'avenue de la République' });
+  verifier('Place de parking\nProche de la rue Garibaldi\nCours particuliers', { adresse: undefined });
+});
+
+test('photos : tailles regroupées, icônes et autres sites ignorés', () => {
+  assert.deepEqual(lirePhotos(`
+    <img src="https://img.leboncoin.fr/images/a.jpg?rule=ad-thumb&amp;x=1">
+    <img alt="b > c" src='https://img.leboncoin.fr/images/a.jpg?rule=ad-large'>
+    <source srcset="https://v.seloger.com/s/200/b.jpg 200w, https://v.seloger.com/s/800/b.jpg 800w">
+    <img src="data:image/gif;base64,AA" data-src="https://cdn.pap.fr/c.jpg">
+    <img src="https://img.leboncoin.fr/d.jpg" width="32" height="32">
+    <img src="https://www.leboncoin.fr/logo.png"><img src="https://img.leboncoin.fr/e.svg">
+    <img src="http://img.leboncoin.fr/f.jpg"><img src="https://ailleurs.test/?leboncoin.fr/g.jpg">
+    <img src="https://leboncoin.fr.ailleurs.test/h.jpg"><img src="https://img.leboncoin.fr:8443/i.jpg">`), [
+    'https://img.leboncoin.fr/images/a.jpg?rule=ad-large',
+    'https://v.seloger.com/s/800/b.jpg',
+    'https://cdn.pap.fr/c.jpg',
+  ]);
+  assert.deepEqual(lirePhotos(''), []);
 });

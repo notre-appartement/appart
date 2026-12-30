@@ -9,7 +9,7 @@ import { auth } from '@/lib/firebase';
 import { FaArrowLeft, FaLink, FaPaste, FaSpinner } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 import { AnimatedPage } from '@/components/AnimatedCard';
-import { CLE_ANNONCE, lireAnnonce } from '@/lib/annonce';
+import { CLE_ANNONCE, lireAnnonce, lirePhotos } from '@/lib/annonce';
 
 function lireLien(valeur: string): URL | null {
   try {
@@ -27,6 +27,7 @@ export default function ImporterAppartementPage() {
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [texte, setTexte] = useState('');
+  const [photos, setPhotos] = useState<string[]>([]);
   const [bloque, setBloque] = useState(false);
   const zoneTexte = useRef<HTMLTextAreaElement>(null);
 
@@ -62,7 +63,10 @@ export default function ImporterAppartementPage() {
       return;
     }
 
-    sessionStorage.setItem(CLE_ANNONCE, JSON.stringify({ ...annonce, ...(lien && { lienAnnonce: lien.href }) }));
+    sessionStorage.setItem(CLE_ANNONCE, JSON.stringify({
+      champs: { ...annonce, ...(lien && { lienAnnonce: lien.href }) },
+      photos,
+    }));
     router.push('/appartements/nouveau');
   };
 
@@ -192,7 +196,11 @@ export default function ImporterAppartementPage() {
                 id="texte"
                 ref={zoneTexte}
                 value={texte}
-                onChange={(e) => setTexte(e.target.value)}
+                onChange={(e) => {
+                  setTexte(e.target.value);
+                  if (!e.target.value) setPhotos([]);
+                }}
+                onPaste={(e) => setPhotos(lirePhotos(e.clipboardData.getData('text/html')))}
                 rows={10}
                 aria-describedby="aide-texte"
                 placeholder="Collez ici le texte de l'annonce"
@@ -201,8 +209,15 @@ export default function ImporterAppartementPage() {
               />
               <p id="aide-texte" className="text-sm text-gray-500 dark:text-gray-400 mt-2">
                 Sur la page de l'annonce, faites Ctrl+A puis Ctrl+C (Cmd sur Mac). Sur téléphone, appuyez longuement
-                sur le texte, puis « Tout sélectionner » et « Copier ». Les photos s'ajoutent à l'étape suivante.
+                sur le texte, puis « Tout sélectionner » et « Copier ».
               </p>
+              {texte && (
+                <p role="status" className="text-sm font-medium text-gray-700 dark:text-gray-200 mt-2">
+                  {photos.length > 0
+                    ? `Photos trouvées : ${photos.length}. Vous choisirez à l'étape suivante.`
+                    : 'Aucune photo trouvée : vous pourrez les ajouter à l\'étape suivante.'}
+                </p>
+              )}
             </div>
 
             <button

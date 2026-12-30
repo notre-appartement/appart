@@ -1,3 +1,5 @@
+import { estUrlHttpsSur, SITES_PHOTOS } from './url.ts';
+
 /** Champs du formulaire d'ajout reconnus dans le texte d'une annonce. Un champ absent n'a pas été trouvé. */
 export interface AnnonceLue {
   titre?: string;
@@ -142,6 +144,43 @@ function lireDescription(lignes: string[]): string | undefined {
   return plusLong.length >= 80 ? plusLong.slice(0, 5000) : undefined;
 }
 
+function lireRue(texte: string): string | undefined {
+  const avecNumero = texte.match(
+    new RegExp(`(?<!\\d)\\d{1,4}(?: ?(?:bis|ter))?,? (?:${VOIES}) [^\\n,\\d(]{2,60}`, 'i')
+  )?.[0];
+  if (avecNumero) return avecNumero.trim();
+
+  // Sans numéro, seulement en début de ligne ou après « situé », et suivi d'un nom propre
+  // (pas « proche de la rue… » ni « place de parking »)
+  const voies = VOIES.split('|').map(v => `[${v[0]}${v[0].toUpperCase()}]${v.slice(1)}`).join('|');
+  return texte.match(
+    new RegExp(`(?:^|[Ss]itué(?:e)? )((?:${voies}) (?:de la |de l'|de |du |des |d'|la |le )?\\p{Lu}[^\\n,.\\d(]{1,50})`, 'mu')
+  )?.[1].trim();
+}
+
+/** Photos d'une page copiée : le navigateur joint au texte le HTML, donc l'adresse des images. */
+export function lirePhotos(html: string): string[] {
+  const photos = new Map<string, string>();
+  for (const [balise] of html.slice(0, 3_000_000).matchAll(/<(?:img|source)\b(?:"[^"]*"|'[^']*'|[^'">])*>/gi)) {
+    const attribut = (nom: string) =>
+      balise.match(new RegExp(`\\s${nom}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i'))?.slice(1).find(Boolean)?.replace(/&amp;/g, '&');
+
+    // Icônes et avatars
+    if ([attribut('width'), attribut('height')].some(taille => taille && Number(taille) < 80)) continue;
+
+    // Dans srcset, la plus grande image est la dernière
+    const plusGrande = attribut('srcset')?.trim().split(/,\s+/).at(-1)?.split(/\s+/)[0];
+    for (const url of [plusGrande, attribut('src'), attribut('data-src')]) {
+      if (!estUrlHttpsSur(url, SITES_PHOTOS) || /\.(svg|gif)(\?|$)|logo|icon|avatar|profile/i.test(url)) continue;
+      // La même photo existe en plusieurs tailles, qui ne diffèrent que par les paramètres
+      const cle = url.split('?')[0];
+      if (!photos.has(cle) || (/large/i.test(url) && !/large/i.test(photos.get(cle)!))) photos.set(cle, url);
+      break;
+    }
+  }
+  return [...photos.values()].slice(0, 40);
+}
+
 /**
  * Lit le texte copié depuis la page d'une annonce de location, quel que soit le site.
  * Le résultat est une aide à la saisie : il doit toujours être relu avant l'enregistrement.
@@ -164,9 +203,7 @@ export function lireAnnonce(texteColle: string): AnnonceLue {
     ? Math.round((loyer.montant - charges) * 100) / 100
     : loyer?.montant;
 
-  const adresse = original.match(
-    new RegExp(`(?<!\\d)\\d{1,4}(?: ?(?:bis|ter))?,? (?:${VOIES}) [^\\n,\\d(]{2,60}`, 'i')
-  )?.[0].trim();
+  const adresse = lireRue(original);
 
   const lue: AnnonceLue = {
     titre: lireTitre(lignes),
