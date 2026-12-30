@@ -29,7 +29,7 @@ export const SUBSCRIPTION_PLANS = {
       'Checklist de visite',
       'Carte interactive',
       'Comparaison d\'appartements',
-      'Import d\'annonces LeBonCoin (expérimental)',
+      'Import d\'annonces par copier-coller',
     ]
   },
   premium: {

@@ -12,6 +12,7 @@ import { useProjectLimits } from '@/hooks/useProjectLimits';
 import { StarRating } from '@/components/StarRating';
 import { geocodeAddressWithRetry } from '@/lib/geocoding';
 import { uploadMultipleImages } from '@/lib/storage';
+import { CLE_ANNONCE } from '@/lib/annonce';
 
 // Calculer la note globale à partir des notes détaillées
 function calculateGlobalNote(notes: { luminosite: number; bruit: number; etat: number; quartier: number; proximite: number }): number {
@@ -72,6 +73,16 @@ export default function NouvelAppartementPage() {
   });
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [imageUrls, setImageUrls] = useState<string[]>([]);
+  const [prerempli, setPrerempli] = useState(false);
+
+  // Reprendre l'annonce collée sur la page d'import
+  useEffect(() => {
+    const annonce = sessionStorage.getItem(CLE_ANNONCE);
+    if (!annonce) return;
+    sessionStorage.removeItem(CLE_ANNONCE);
+    setFormData(actuel => ({ ...actuel, ...JSON.parse(annonce) }));
+    setPrerempli(true);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -255,6 +266,13 @@ export default function NouvelAppartementPage() {
         </div>
 
         {/* Formulaire */}
+        {prerempli && (
+          <div role="status" className="mb-6 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 text-sm text-blue-800 dark:text-blue-200">
+            <strong>Formulaire rempli à partir de l'annonce.</strong> Vérifiez chaque valeur, surtout le loyer et les
+            charges, puis complétez l'adresse et ajoutez vos photos.
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-8">
           {/* Informations générales */}
           <div className="mb-8">

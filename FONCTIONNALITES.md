@@ -509,6 +509,9 @@
 
 ## 🤖 Phase 7 : Import Automatique depuis Sites d'Annonces
 
+- [x] Import par copier-coller du texte de l'annonce, quel que soit le site (`src/lib/annonce.ts`)
+- [x] Import par lien, LeBonCoin uniquement (souvent refusé par le site)
+
 ### Import depuis lien web (Feature Pro)
 Cette fonctionnalité permettrait d'extraire automatiquement les informations d'un appartement depuis un lien web.
 

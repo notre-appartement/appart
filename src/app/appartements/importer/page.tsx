@@ -1,14 +1,24 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProject } from '@/contexts/ProjectContext';
 import { auth } from '@/lib/firebase';
-import { FaArrowLeft, FaLink, FaSpinner, FaCheck, FaExclamationTriangle } from 'react-icons/fa';
+import { FaArrowLeft, FaLink, FaPaste, FaSpinner } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 import { AnimatedPage } from '@/components/AnimatedCard';
+import { CLE_ANNONCE, lireAnnonce } from '@/lib/annonce';
+
+function lireLien(valeur: string): URL | null {
+  try {
+    const lien = new URL(valeur.trim());
+    return lien.protocol === 'https:' || lien.protocol === 'http:' ? lien : null;
+  } catch {
+    return null;
+  }
+}
 
 export default function ImporterAppartementPage() {
   const router = useRouter();
@@ -16,8 +26,13 @@ export default function ImporterAppartementPage() {
   const { currentProject } = useProject();
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
-  const [preview, setPreview] = useState<any>(null);
-  const [showManualForm, setShowManualForm] = useState(false);
+  const [texte, setTexte] = useState('');
+  const [bloque, setBloque] = useState(false);
+  const zoneTexte = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (bloque) zoneTexte.current?.focus();
+  }, [bloque]);
 
   if (!currentProject) {
     return (
@@ -32,31 +47,34 @@ export default function ImporterAppartementPage() {
     );
   }
 
+  const handleCollage = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const lien = url.trim() ? lireLien(url) : null;
+    if (url.trim() && !lien) {
+      toast.error('Lien de l\'annonce invalide');
+      return;
+    }
+
+    const annonce = lireAnnonce(texte);
+    if (Object.keys(annonce).length === 0) {
+      toast.error('Aucune information reconnue. Copiez toute la page de l\'annonce.');
+      return;
+    }
+
+    sessionStorage.setItem(CLE_ANNONCE, JSON.stringify({ ...annonce, ...(lien && { lienAnnonce: lien.href }) }));
+    router.push('/appartements/nouveau');
+  };
+
   const handleImport = async () => {
-    if (!url.trim()) {
-      toast.error('Veuillez entrer une URL');
-      return;
-    }
-
-    // Vérifier que c'est une URL valide
-    try {
-      new URL(url);
-    } catch {
-      toast.error('URL invalide');
-      return;
-    }
-
-    // Vérifier que c'est un site supporté
-    const supportedSites = ['leboncoin.fr', 'seloger.com', 'pap.fr'];
-    const isSupported = supportedSites.some(site => url.includes(site));
-
-    if (!isSupported) {
-      toast.error('Site non supporté. Sites supportés : LeBonCoin, SeLoger, PAP');
+    const lien = lireLien(url);
+    if (!lien || !/(^|\.)leboncoin\.fr$/.test(lien.hostname)) {
+      toast.error('L\'import par lien ne marche qu\'avec LeBonCoin. Pour les autres sites, collez le texte de l\'annonce.');
       return;
     }
 
     setLoading(true);
-    setPreview(null);
+    setBloque(false);
 
     try {
       // Récupérer le token d'authentification
@@ -65,8 +83,6 @@ export default function ImporterAppartementPage() {
         toast.error('Vous devez être connecté pour importer un appartement');
         return;
       }
-
-      console.log('Appel de /api/import-appartement avec URL:', url.trim());
 
       let response: Response;
       try {
@@ -99,12 +115,9 @@ export default function ImporterAppartementPage() {
       }
 
       if (!response.ok) {
-        // Si LeBonCoin bloque avec un captcha, proposer la saisie manuelle
+        // LeBonCoin refuse les visites automatisées : passer au copier-coller
         if (data.requiresManualInput) {
-          toast.error('LeBonCoin a détecté le scraping. Veuillez utiliser le formulaire manuel ci-dessous.', {
-            duration: 5000,
-          });
-          setShowManualForm(true);
+          setBloque(true);
           setLoading(false);
           return;
         }
@@ -139,38 +152,79 @@ export default function ImporterAppartementPage() {
           </Link>
 
           <h1 className="text-3xl font-bold text-gray-800 dark:text-white mb-2 flex items-center gap-3">
-            <FaLink className="text-blue-600 dark:text-blue-400" />
-            Importer un appartement depuis une URL
+            <FaPaste className="text-blue-600 dark:text-blue-400" />
+            Importer une annonce
           </h1>
           <p className="text-gray-600 dark:text-gray-300">
-            Collez l'URL d'une annonce LeBonCoin, SeLoger ou PAP pour importer automatiquement les informations
+            Collez le texte d'une annonce, quel que soit le site : le formulaire se remplit tout seul
           </p>
         </div>
 
-        {/* Formulaire */}
+        {bloque && (
+          <div role="alert" className="mb-6 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 text-sm text-yellow-800 dark:text-yellow-200">
+            <strong>LeBonCoin a refusé l'import par lien.</strong> Ouvrez l'annonce, copiez son texte et collez-le ci-dessous.
+          </div>
+        )}
+
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
-          <div className="space-y-4">
+          <form onSubmit={handleCollage} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                URL de l'annonce
+              <label htmlFor="lien" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Lien de l'annonce (facultatif)
               </label>
               <input
-                type="url"
+                id="lien"
+                type="text"
+                inputMode="url"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://www.leboncoin.fr/..."
+                placeholder="https://..."
                 className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 disabled={loading}
               />
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                Sites supportés : LeBonCoin, SeLoger, PAP
+            </div>
+
+            <div>
+              <label htmlFor="texte" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Texte de l'annonce
+              </label>
+              <textarea
+                id="texte"
+                ref={zoneTexte}
+                value={texte}
+                onChange={(e) => setTexte(e.target.value)}
+                rows={10}
+                aria-describedby="aide-texte"
+                placeholder="Collez ici le texte de l'annonce"
+                className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                disabled={loading}
+              />
+              <p id="aide-texte" className="text-sm text-gray-500 dark:text-gray-400 mt-2">
+                Sur la page de l'annonce, faites Ctrl+A puis Ctrl+C (Cmd sur Mac). Sur téléphone, appuyez longuement
+                sur le texte, puis « Tout sélectionner » et « Copier ». Les photos s'ajoutent à l'étape suivante.
               </p>
             </div>
 
             <button
+              type="submit"
+              disabled={loading || !texte.trim()}
+              className="w-full bg-blue-600 dark:bg-blue-700 text-white py-3 px-6 rounded-lg hover:bg-blue-700 dark:hover:bg-blue-600 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            >
+              <FaPaste />
+              Remplir le formulaire
+            </button>
+          </form>
+
+          <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+            <h2 className="font-semibold text-gray-800 dark:text-white mb-1">Ou essayer avec le lien seul</h2>
+            <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
+              LeBonCoin uniquement, photos comprises. Compter une vingtaine de secondes. LeBonCoin refuse souvent.
+            </p>
+            <button
+              type="button"
               onClick={handleImport}
               disabled={loading || !url.trim()}
-              className="w-full bg-blue-600 dark:bg-blue-700 text-white py-3 px-6 rounded-lg hover:bg-blue-700 dark:hover:bg-blue-600 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full border border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 py-3 px-6 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {loading ? (
                 <>
@@ -180,47 +234,10 @@ export default function ImporterAppartementPage() {
               ) : (
                 <>
                   <FaLink />
-                  Importer l'appartement
+                  Importer depuis LeBonCoin
                 </>
               )}
             </button>
-          </div>
-        </div>
-
-        {/* Info box */}
-        <div className="mt-6 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-          <div className="flex items-start gap-3">
-            <FaExclamationTriangle className="text-blue-600 dark:text-blue-400 mt-1 flex-shrink-0" />
-            <div>
-              <h3 className="font-semibold text-blue-800 dark:text-blue-200 mb-1">
-                Comment ça marche ?
-              </h3>
-              <ul className="text-sm text-blue-700 dark:text-blue-300 space-y-1">
-                <li>• Copiez l'URL complète de l'annonce depuis votre navigateur</li>
-                <li>• Collez-la dans le champ ci-dessus</li>
-                <li>• Cliquez sur "Importer" - l'extraction peut prendre 10-15 secondes</li>
-                <li>• Les informations (prix, surface, photos, etc.) seront automatiquement extraites</li>
-                <li>• Vous pourrez ensuite compléter ou modifier les détails si nécessaire</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        {/* Limitations */}
-        <div className="mt-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
-          <div className="flex items-start gap-3">
-            <FaExclamationTriangle className="text-yellow-600 dark:text-yellow-400 mt-1 flex-shrink-0" />
-            <div>
-              <h3 className="font-semibold text-yellow-800 dark:text-yellow-200 mb-1">
-                Limitations
-              </h3>
-              <ul className="text-sm text-yellow-700 dark:text-yellow-300 space-y-1">
-                <li>• Certaines informations peuvent ne pas être détectées automatiquement</li>
-                <li>• Les photos peuvent prendre quelques secondes à télécharger</li>
-                <li>• Vérifiez toujours les informations importées avant de valider</li>
-                <li>• Si LeBonCoin bloque le scraping, utilisez le bouton "Ajouter" pour saisir manuellement</li>
-              </ul>
-            </div>
           </div>
         </div>
       </div>

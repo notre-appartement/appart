@@ -53,8 +53,8 @@ export async function POST(req: NextRequest) {
     if (typeof projectId !== 'string' || !projectId || projectId.includes('/')) {
       return NextResponse.json({ error: 'projectId requis' }, { status: 400 });
     }
-    if (!isHttpsUrlOn(url, ['leboncoin.fr', 'seloger.com', 'pap.fr'])) {
-      return NextResponse.json({ error: 'URL non supportée' }, { status: 400 });
+    if (!isHttpsUrlOn(url, ['leboncoin.fr'])) {
+      return NextResponse.json({ error: 'Seuls les liens LeBonCoin sont acceptés' }, { status: 400 });
     }
 
     // L'Admin SDK contourne les règles Firestore : vérifier l'appartenance et la limite ici
