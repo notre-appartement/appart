@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   FaHome,
   FaBuilding,
+  FaCalendarAlt,
   FaHeart,
   FaMapMarkerAlt,
   FaSignOutAlt,
@@ -42,6 +43,7 @@ export default function Navigation() {
   const projectNavItems = [
     { href: '/', label: 'Tableau de bord', icon: FaHome },
     { href: '/appartements', label: 'Appartements', icon: FaBuilding },
+    { href: '/visites', label: 'Visites', icon: FaCalendarAlt },
     { href: '/envies', label: 'Nos Envies', icon: FaHeart },
     { href: '/emplacements', label: 'Emplacements', icon: FaMapMarkerAlt },
     { href: '/carte', label: 'Carte', icon: FaMap },
@@ -87,7 +89,7 @@ export default function Navigation() {
 
   return (
     <nav className="bg-gradient-to-r from-blue-600 to-indigo-700 dark:from-gray-800 dark:to-gray-900 shadow-lg transition-colors duration-300">
-      <div className="container mx-auto px-4">
+      <div className="container mx-auto px-2 sm:px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo + Projet actif */}
           <div className="flex items-center space-x-4">
@@ -169,7 +171,7 @@ export default function Navigation() {
             )}
           </div>
 
-          <div className="flex items-center space-x-1">
+          <div className="flex items-center sm:space-x-1">
             {/* Navigation Items - uniquement si projet actif */}
             {currentProject ? (
               <>
@@ -181,7 +183,7 @@ export default function Navigation() {
                     <Link
                       key={item.href}
                       href={item.href}
-                      className={`flex items-center space-x-2 px-3 py-2 rounded-lg transition-all ${
+                      className={`flex items-center space-x-2 px-2 xl:px-3 py-2 rounded-lg transition-all ${
                         isActive
                           ? 'bg-white text-blue-600 shadow-md'
                           : 'text-white hover:bg-white/20 hover:shadow-sm'
@@ -189,7 +191,7 @@ export default function Navigation() {
                       title={item.label}
                     >
                       <Icon className="text-lg" />
-                      <span className="hidden lg:inline text-sm font-medium">{item.label}</span>
+                      <span className="hidden xl:inline text-sm font-medium">{item.label}</span>
                     </Link>
                   );
                 })}
@@ -198,14 +200,14 @@ export default function Navigation() {
               // Si pas de projet actif, afficher lien vers Mes Projets
               <Link
                 href="/projets"
-                className={`flex items-center space-x-2 px-3 py-2 rounded-lg transition-all ${
+                className={`flex items-center space-x-2 px-2 xl:px-3 py-2 rounded-lg transition-all ${
                   pathname === '/projets'
                     ? 'bg-white text-blue-600 shadow-md'
                     : 'text-white hover:bg-white/20 hover:shadow-sm'
                 }`}
               >
                 <FaFolderOpen className="text-lg" />
-                <span className="hidden lg:inline text-sm font-medium">Mes Projets</span>
+                <span className="hidden xl:inline text-sm font-medium">Mes Projets</span>
               </Link>
             )}
 
@@ -223,10 +225,10 @@ export default function Navigation() {
             </button>
 
             {/* Menu Utilisateur (Dropdown) */}
-            <div className="relative ml-3 pl-3 border-l border-white/30" ref={menuRef}>
+            <div className="relative ml-1 pl-1 sm:ml-3 sm:pl-3 border-l border-white/30" ref={menuRef}>
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
-                className="flex items-center space-x-2 px-3 py-2 bg-white/10 hover:bg-white/20 rounded-lg transition-colors"
+                className="flex items-center space-x-2 p-1 sm:px-3 sm:py-2 bg-white/10 hover:bg-white/20 rounded-lg transition-colors"
                 title="Menu utilisateur"
               >
                 <div className="w-8 h-8 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center">
@@ -236,7 +238,7 @@ export default function Navigation() {
                   {displayName}
                 </span>
                 <FaChevronDown
-                  className={`text-white text-xs transition-transform ${userMenuOpen ? 'rotate-180' : ''}`}
+                  className={`hidden sm:block text-white text-xs transition-transform ${userMenuOpen ? 'rotate-180' : ''}`}
                 />
               </button>
 

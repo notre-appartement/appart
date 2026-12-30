@@ -4,6 +4,7 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { FaPlus, FaMapMarkerAlt, FaEuroSign, FaRuler, FaTrash, FaFilter, FaExchangeAlt, FaLink } from 'react-icons/fa';
 import Link from 'next/link';
+import { libelleHeure, libelleJour } from '@/lib/visites';
 import { useRouter } from 'next/navigation';
 import { useAppartements } from '@/hooks/useAppartements';
 import { useSharedBudget } from '@/hooks/useSharedBudget';
@@ -311,6 +312,12 @@ export default function AppartementsPage() {
                       <FaMapMarkerAlt className="mr-1" />
                       {appart.ville}
                     </p>
+
+                    {appart.rendezVous && appart.rendezVous > new Date() && (
+                      <p className="text-sm font-medium text-blue-600 dark:text-blue-400 mb-3">
+                        📅 {libelleJour(appart.rendezVous)} à {libelleHeure(appart.rendezVous)}
+                      </p>
+                    )}
 
                     <div className="flex items-center justify-between text-sm text-gray-700 dark:text-gray-300 mb-3">
                       <span className="flex items-center font-semibold text-lg text-blue-600 dark:text-blue-400">

@@ -104,6 +104,8 @@ export const useProjectDeletion = () => {
           noteGlobale: null,
           visite: false,
           dateVisite: null,
+          rendezVous: null,
+          rendezVousNote: null,
           choix: null,
 
           // Marquage anonymisation

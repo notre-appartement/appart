@@ -206,10 +206,11 @@
 **📝 Note Architecture** : Les checklists sont stockées dans une collection `checklists` séparée pour optimiser les performances et la taille des documents. L'appartement stocke uniquement `checklistId` comme référence.
 
 ### Planning et Organisation
-- [ ] Calendrier des visites
-- [ ] Ajout de rendez-vous
-- [ ] Rappels de visites
-- [ ] Synchronisation avec calendrier externe
+- [x] Agenda des visites
+- [x] Ajout de rendez-vous
+- [x] Export vers Google Agenda et fichier .ics (rappel une heure avant dans le fichier)
+- [ ] Rappels de visites envoyés par l'app
+- [ ] Synchronisation automatique avec un calendrier externe
 - [ ] Timeline des démarches
 
 ### Statistiques et Rapports

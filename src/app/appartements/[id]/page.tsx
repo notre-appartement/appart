@@ -29,11 +29,12 @@ import { useSharedBudget } from '@/hooks/useSharedBudget';
 import { useProject } from '@/contexts/ProjectContext';
 import { StarRating } from '@/components/StarRating';
 import { GaleriePhotos } from '@/components/GaleriePhotos';
+import { RendezVousVisite } from '@/components/RendezVousVisite';
 
 export default function AppartementDetailsPage() {
   const params = useParams();
   const router = useRouter();
-  const { deleteAppartement } = useAppartements();
+  const { deleteAppartement, updateAppartement } = useAppartements();
   const { getChecklist } = useChecklists();
   const { budgetLoyerMax } = useSharedBudget();
   const { currentProject, loading: projectLoading } = useProject();
@@ -55,6 +56,7 @@ export default function AppartementDetailsPage() {
             createdAt: data.createdAt?.toDate() || new Date(),
             updatedAt: data.updatedAt?.toDate() || new Date(),
             dateVisite: data.dateVisite ? data.dateVisite.toDate() : undefined,
+            rendezVous: data.rendezVous?.toDate(),
           } as Appartement;
 
           setAppartement(appart);
@@ -275,6 +277,14 @@ export default function AppartementDetailsPage() {
             </p>
           </div>
         )}
+
+        <RendezVousVisite
+          appartement={appartement}
+          enregistrer={async (changements) => {
+            await updateAppartement(appartement.id, changements);
+            setAppartement({ ...appartement, ...changements });
+          }}
+        />
 
         {/* Statut de visite */}
         {appartement.visite && (

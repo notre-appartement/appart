@@ -46,6 +46,8 @@ export interface Appartement {
   // Statut de visite
   visite: boolean;
   dateVisite?: Date;
+  rendezVous?: Date | null; // Prochaine visite prévue
+  rendezVousNote?: string;
   choix?: 'bon' | 'moyen' | 'pas_bon' | null;
 
   // Notes et évaluations

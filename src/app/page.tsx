@@ -6,6 +6,7 @@ import { FaHome, FaHeart, FaMapMarkerAlt, FaBuilding, FaUsers, FaChartLine, FaCh
 import Link from 'next/link';
 import { useProject } from '@/contexts/ProjectContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { ProchainesVisites } from '@/components/ProchainesVisites';
 
 export default function Home() {
   const router = useRouter();
@@ -42,8 +43,10 @@ export default function Home() {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="max-w-4xl mx-auto">
+        <ProchainesVisites />
+
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-8 mb-8 transition-colors duration-300">
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div>
               <h1 className="text-4xl font-bold text-gray-800 dark:text-white mb-2">
                 🏠 {currentProject.nom}
@@ -52,7 +55,7 @@ export default function Home() {
                 <p className="text-gray-600 dark:text-gray-300">{currentProject.description}</p>
               )}
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Link
                 href="/parametres-projet"
                 className="text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white text-sm flex items-center gap-2 bg-gray-100 dark:bg-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
@@ -303,7 +306,7 @@ function LandingPage() {
                     'Gestion collaborative des appartements',
                     'Comparaison côte à côte',
                     'Carte interactive avec géolocalisation',
-                    'Checklist de visite personnalisable',
+                    'Agenda et checklist de visite',
                     'Gestion du budget partagé',
                     'Système de projets multiples',
                   ].map((item, index) => (

@@ -60,6 +60,7 @@ export function useAppartements() {
             createdAt: data.createdAt?.toDate() || new Date(),
             updatedAt: data.updatedAt?.toDate() || new Date(),
             dateVisite: data.dateVisite ? data.dateVisite.toDate() : undefined,
+            rendezVous: data.rendezVous?.toDate(),
           };
         }) as Appartement[];
 
