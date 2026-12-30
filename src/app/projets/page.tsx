@@ -153,7 +153,7 @@ export default function ProjetsPage() {
                       <FaCrown />
                       Passer à {currentPlan === 'free' ? 'Premium' : 'Pro'}
                     </Link>
-                    <MentionEssai className="text-xs text-gray-500 mt-3">
+                    <MentionEssai className="text-xs text-gray-500 dark:text-gray-400 mt-3">
                       ✨ Essai gratuit de 14 jours
                     </MentionEssai>
                   </div>
@@ -221,7 +221,7 @@ export default function ProjetsPage() {
               >
                 <div className="flex justify-between items-start mb-4">
                   <div className="flex-1">
-                    <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-2 group-hover:text-blue-600 transition-colors">
+                    <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-2 group-hover:text-blue-600 transition-colors dark:group-hover:text-blue-400">
                       {projet.nom}
                     </h3>
                     {projet.description && (
@@ -230,7 +230,7 @@ export default function ProjetsPage() {
                       </p>
                     )}
                   </div>
-                  <FaArrowRight className="text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <FaArrowRight className="text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity dark:text-blue-400" />
                 </div>
 
                 <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">

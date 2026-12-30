@@ -145,21 +145,21 @@ export default function MapComponent({ appartements, emplacements }: MapComponen
                 <div className="space-y-1 text-sm">
                   <p className="text-gray-600 dark:text-gray-300">{appart.adresse}</p>
                   <p className="text-gray-600 dark:text-gray-300">{appart.ville}</p>
-                  <p className="font-semibold text-blue-600 text-base">
+                  <p className="font-semibold text-blue-600 text-base dark:text-blue-400">
                     {appart.prix} € / mois
                   </p>
-                  <p className="text-gray-500">
+                  <p className="text-gray-500 dark:text-gray-400">
                     {appart.surface} m² • {appart.pieces} pièces
                   </p>
                   {appart.noteGlobale && (
-                    <p className="text-yellow-600 font-medium">
+                    <p className="text-yellow-600 font-medium dark:text-yellow-400">
                       ⭐ {appart.noteGlobale.toFixed(1)}/5
                     </p>
                   )}
                 </div>
                 <Link
                   href={`/appartements/${appart.id}`}
-                  className="inline-block mt-3 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors text-sm"
+                  className="inline-block mt-3 bg-blue-600 !text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors text-sm"
                 >
                   Voir les détails
                 </Link>
@@ -187,7 +187,7 @@ export default function MapComponent({ appartements, emplacements }: MapComponen
                 <div className="space-y-1 text-sm">
                   <p className="text-gray-600 dark:text-gray-300">{emp.adresse}</p>
                   {emp.description && (
-                    <p className="text-gray-500 italic mt-2">{emp.description}</p>
+                    <p className="text-gray-500 dark:text-gray-400 italic mt-2">{emp.description}</p>
                   )}
                 </div>
               </div>

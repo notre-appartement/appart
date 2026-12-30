@@ -65,7 +65,7 @@ export default function NouvelEmplacementPage() {
   if (!currentProject) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center">
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center dark:bg-yellow-900/30 dark:border-yellow-800">
           <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4">Aucun projet actif</h2>
           <p className="text-gray-600 dark:text-gray-300 mb-4">
             Vous devez sélectionner un projet avant d'ajouter un emplacement.
@@ -86,7 +86,7 @@ export default function NouvelEmplacementPage() {
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-2xl mx-auto">
-          <div className="bg-gradient-to-br from-yellow-50 to-orange-50 border-2 border-orange-300 rounded-2xl p-12 text-center shadow-xl">
+          <div className="bg-gradient-to-br from-yellow-50 to-orange-50 border-2 border-orange-300 rounded-2xl p-12 text-center shadow-xl dark:from-yellow-900/30 dark:to-orange-900/30 dark:border-orange-800">
             <div className="inline-flex items-center justify-center w-24 h-24 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full mb-6 shadow-xl relative">
               <FaCrown className="text-5xl text-white" />
               <div className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold">
@@ -122,13 +122,13 @@ export default function NouvelEmplacementPage() {
               </Link>
             </div>
 
-            <p className="text-xs text-gray-500 mt-4">
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-4">
               💡 Plan actuel du projet : <strong>{planConfig.name}</strong>
               <br />
               Si vous ou un autre membre passez à Premium, tout le projet débloque les limites !
             </p>
 
-            <MentionEssai className="text-xs text-gray-500 mt-4">
+            <MentionEssai className="text-xs text-gray-500 dark:text-gray-400 mt-4">
               ✨ Essai gratuit de 14 jours • Sans engagement
             </MentionEssai>
           </div>
@@ -144,7 +144,7 @@ export default function NouvelEmplacementPage() {
         <div className="mb-6">
           <Link
             href="/emplacements"
-            className="inline-flex items-center text-green-600 hover:text-green-800 mb-4"
+            className="inline-flex items-center text-green-600 hover:text-green-800 mb-4 dark:text-green-400 dark:hover:text-green-200"
           >
             <FaArrowLeft className="mr-2" />
             Retour aux emplacements
@@ -183,7 +183,7 @@ export default function NouvelEmplacementPage() {
                 placeholder="45 Avenue des Champs-Élysées, 75008 Paris"
                 required
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                 💡 Conseil : Copiez l'adresse depuis Google Maps pour plus de précision
               </p>
             </div>
@@ -220,7 +220,7 @@ export default function NouvelEmplacementPage() {
             </div>
 
             <div className="bg-blue-50 dark:bg-blue-900/30 border-l-4 border-blue-500 p-4 rounded">
-              <p className="text-sm text-blue-800">
+              <p className="text-sm text-blue-800 dark:text-blue-200">
                 <strong>💡 À venir :</strong> Géolocalisation automatique et carte interactive pour visualiser l'emplacement
               </p>
             </div>

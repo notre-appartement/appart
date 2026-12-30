@@ -70,7 +70,7 @@ export function VisiteChecklistComponent({ checklist, onSave, readonly = false }
           </span>
         </div>
 
-        <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+        <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden dark:bg-gray-700">
           <div
             className={`h-full transition-all duration-500 ${
               progressPercent === 100 ? 'bg-green-500' : 'bg-blue-600'
@@ -80,7 +80,7 @@ export function VisiteChecklistComponent({ checklist, onSave, readonly = false }
         </div>
 
         {progressPercent === 100 && (
-          <p className="text-green-600 text-sm font-medium mt-2">
+          <p className="text-green-600 text-sm font-medium mt-2 dark:text-green-400">
             ✓ Checklist complétée !
           </p>
         )}
@@ -108,7 +108,7 @@ export function VisiteChecklistComponent({ checklist, onSave, readonly = false }
               {/* Header de catégorie */}
               <button
                 onClick={() => toggleCategory(category)}
-                className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-50 transition-colors"
+                className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-50 transition-colors dark:hover:bg-gray-700"
               >
                 <div className="flex items-center space-x-3">
                   <span className="text-2xl">{isExpanded ? '▼' : '▶'}</span>
@@ -118,7 +118,7 @@ export function VisiteChecklistComponent({ checklist, onSave, readonly = false }
                   <span className="text-sm text-gray-600 dark:text-gray-300">
                     {categoryChecked}/{categoryTotal}
                   </span>
-                  <div className="w-20 bg-gray-200 rounded-full h-2">
+                  <div className="w-20 bg-gray-200 rounded-full h-2 dark:bg-gray-700">
                     <div
                       className="bg-blue-600 h-2 rounded-full transition-all"
                       style={{ width: `${(categoryChecked / categoryTotal) * 100}%` }}
@@ -146,7 +146,7 @@ export function VisiteChecklistComponent({ checklist, onSave, readonly = false }
                         </button>
 
                         <div className="flex-1">
-                          <p className={`text-gray-800 dark:text-white ${item.checked ? 'line-through text-gray-500' : ''}`}>
+                          <p className={`text-gray-800 dark:text-white ${item.checked ? 'line-through text-gray-500 dark:text-gray-400' : ''}`}>
                             {item.label}
                           </p>
 
@@ -169,7 +169,7 @@ export function VisiteChecklistComponent({ checklist, onSave, readonly = false }
                               />
                             </div>
                           ) : item.note ? (
-                            <div className="mt-2 p-2 bg-yellow-50 border-l-2 border-yellow-400 rounded">
+                            <div className="mt-2 p-2 bg-yellow-50 border-l-2 border-yellow-400 rounded dark:bg-yellow-900/30">
                               <p className="text-sm text-gray-700 dark:text-gray-200 italic">{item.note}</p>
                             </div>
                           ) : null}
@@ -177,7 +177,7 @@ export function VisiteChecklistComponent({ checklist, onSave, readonly = false }
                           {!readonly && editingNote !== item.id && (
                             <button
                               onClick={() => setEditingNote(item.id)}
-                              className="mt-1 text-xs text-blue-600 hover:text-blue-800 flex items-center space-x-1"
+                              className="mt-1 text-xs text-blue-600 hover:text-blue-800 flex items-center space-x-1 dark:text-blue-400 dark:hover:text-blue-200"
                             >
                               <FaStickyNote />
                               <span>{item.note ? 'Modifier la note' : 'Ajouter une note'}</span>
@@ -204,7 +204,7 @@ export function VisiteChecklistComponent({ checklist, onSave, readonly = false }
           value={notesGenerales}
           onChange={(e) => setNotesGenerales(e.target.value)}
           disabled={readonly}
-          className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-50"
+          className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-50 dark:disabled:bg-gray-700"
           rows={4}
           placeholder="Notes générales sur la visite, impressions, points à vérifier..."
         />

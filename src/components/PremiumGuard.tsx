@@ -49,7 +49,7 @@ export default function PremiumGuard({
     return (
       <div className="container mx-auto px-4 py-8 flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <FaSpinner className="inline-block animate-spin text-4xl text-blue-600 mb-4" />
+          <FaSpinner className="inline-block animate-spin text-4xl text-blue-600 mb-4 dark:text-blue-400" />
           <p className="text-gray-600 dark:text-gray-300">Vérification de l'abonnement...</p>
         </div>
       </div>
@@ -97,7 +97,7 @@ export default function PremiumGuard({
 
             {/* Avantages */}
             <div className="premium-guard-divider mt-12 pt-8 border-t">
-              <p className="text-sm text-gray-500 mb-4">
+              <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
                 Avec Premium, vous débloquez :
               </p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-left">

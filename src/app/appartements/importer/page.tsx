@@ -40,7 +40,7 @@ export default function ImporterAppartementPage() {
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-2xl mx-auto text-center">
           <p className="text-gray-600 dark:text-gray-300">Aucun projet actif</p>
-          <Link href="/projets" className="text-blue-600 hover:underline mt-4 inline-block">
+          <Link href="/projets" className="text-blue-600 hover:underline mt-4 inline-block dark:text-blue-400">
             Sélectionner un projet
           </Link>
         </div>

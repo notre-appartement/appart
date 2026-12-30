@@ -97,7 +97,7 @@ export function ImageUpload({ images, onImagesChange, maxImages = 10 }: ImageUpl
           <FaCamera />
           <span>Ajouter des photos</span>
         </button>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
           {previewImages.length}/{maxImages} photos • Max 5MB par photo • JPG, PNG, WebP
         </p>
       </div>
@@ -107,7 +107,7 @@ export function ImageUpload({ images, onImagesChange, maxImages = 10 }: ImageUpl
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {previewImages.map((preview, index) => (
             <div key={index} className="relative group">
-              <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden">
+              <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden dark:bg-gray-700">
                 <img
                   src={preview}
                   alt={`Photo ${index + 1}`}
@@ -140,7 +140,7 @@ export function ImageUpload({ images, onImagesChange, maxImages = 10 }: ImageUpl
       {previewImages.length === 0 && (
         <div className="text-center py-8 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
           <FaCamera className="text-4xl text-gray-400 mx-auto mb-2" />
-          <p className="text-gray-500">Aucune photo ajoutée</p>
+          <p className="text-gray-500 dark:text-gray-400">Aucune photo ajoutée</p>
           <p className="text-sm text-gray-400 mt-1">Les photos vous aideront à vous souvenir de chaque appartement</p>
         </div>
       )}

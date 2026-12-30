@@ -262,8 +262,8 @@ export default function ProfilPage() {
           } rounded-xl shadow-md p-6 border-2 transition-colors duration-300`}>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                {currentPlan === 'pro' && <FaRocket className="text-3xl text-purple-600" />}
-                {currentPlan === 'premium' && <FaCrown className="text-3xl text-yellow-600" />}
+                {currentPlan === 'pro' && <FaRocket className="text-3xl text-purple-600 dark:text-purple-400" />}
+                {currentPlan === 'premium' && <FaCrown className="text-3xl text-yellow-600 dark:text-yellow-400" />}
                 {currentPlan === 'free' && <FaUser className="text-3xl text-gray-600 dark:text-gray-300" />}
                 <div>
                   <h2 className="text-2xl font-bold text-gray-800 dark:text-white">
@@ -286,11 +286,11 @@ export default function ProfilPage() {
 
             {/* Badge période d'essai */}
             {isOnTrial() && (
-              <div className="mb-4 bg-green-100 border border-green-300 rounded-lg p-3 flex items-center gap-2">
-                <span className="text-green-700 font-medium">
+              <div className="mb-4 bg-green-100 border border-green-300 rounded-lg p-3 flex items-center gap-2 dark:bg-green-900/40 dark:border-green-800">
+                <span className="text-green-700 font-medium dark:text-green-300">
                   🎁 Période d'essai active
                 </span>
-                <span className="text-sm text-green-600">
+                <span className="text-sm text-green-600 dark:text-green-400">
                   ({trialDaysRemaining()} jours restants)
                 </span>
               </div>
@@ -497,7 +497,7 @@ export default function ProfilPage() {
 
               <div className="mt-8 flex justify-end gap-4">
                 {saveSuccess && (
-                  <span className="flex items-center text-green-600 font-medium animate-fade-in">
+                  <span className="flex items-center text-green-600 font-medium animate-fade-in dark:text-green-400">
                     ✅ Sauvegardé !
                   </span>
                 )}

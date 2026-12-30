@@ -182,8 +182,8 @@ export default function MigrationPage() {
           // 🔒 ACCÈS REFUSÉ
           <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl p-8">
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <div className="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mb-6">
-                <FaLock className="text-4xl text-red-600" />
+              <div className="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mb-6 dark:bg-red-900/40">
+                <FaLock className="text-4xl text-red-600 dark:text-red-400" />
               </div>
               <h1 className="text-3xl font-bold text-gray-800 dark:text-white mb-4">
                 Accès Refusé
@@ -191,8 +191,8 @@ export default function MigrationPage() {
               <p className="text-gray-600 dark:text-gray-300 mb-6 max-w-md">
                 Cette page est réservée aux administrateurs de l'application.
               </p>
-              <p className="text-sm text-gray-500">
-                Votre email : <span className="font-mono bg-gray-100 px-2 py-1 rounded">{user?.email}</span>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                Votre email : <span className="font-mono bg-gray-100 px-2 py-1 rounded dark:bg-gray-700">{user?.email}</span>
               </p>
             </div>
           </div>
@@ -200,8 +200,8 @@ export default function MigrationPage() {
           // ✅ ACCÈS AUTORISÉ
           <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl p-8">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
-                <FaDatabase className="text-2xl text-orange-600" />
+              <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center dark:bg-orange-900/40">
+                <FaDatabase className="text-2xl text-orange-600 dark:text-orange-400" />
               </div>
               <div>
                 <h1 className="text-3xl font-bold text-gray-800 dark:text-white">
@@ -215,15 +215,15 @@ export default function MigrationPage() {
 
           {/* Section Migration Projets (membresUids/adminsUids) */}
           {projetsToMigrate > 0 && (
-            <div className="bg-red-50 border-l-4 border-red-500 p-6 rounded-lg mb-6">
+            <div className="bg-red-50 border-l-4 border-red-500 p-6 rounded-lg mb-6 dark:bg-red-900/30">
               <div className="flex items-start gap-3">
-                <FaUsers className="text-2xl text-red-600 mt-1" />
+                <FaUsers className="text-2xl text-red-600 mt-1 dark:text-red-400" />
                 <div className="flex-1">
-                  <h3 className="text-lg font-bold text-red-800 mb-2">
+                  <h3 className="text-lg font-bold text-red-800 mb-2 dark:text-red-200">
                     ⚠️ Migration urgente : {projetsToMigrate} projet(s) à mettre à jour
                   </h3>
-                  <p className="text-red-700 text-sm mb-4">
-                    Ces projets n'ont pas les champs <code className="bg-red-100 px-1 rounded">membresUids</code> et <code className="bg-red-100 px-1 rounded">adminsUids</code> nécessaires aux nouvelles règles de sécurité Firestore.
+                  <p className="text-red-700 text-sm mb-4 dark:text-red-300">
+                    Ces projets n'ont pas les champs <code className="bg-red-100 px-1 rounded dark:bg-red-900/40">membresUids</code> et <code className="bg-red-100 px-1 rounded dark:bg-red-900/40">adminsUids</code> nécessaires aux nouvelles règles de sécurité Firestore.
                   </p>
                   <button
                     onClick={handleMigrateProjets}
@@ -248,10 +248,10 @@ export default function MigrationPage() {
           )}
 
           {projetsToMigrate === 0 && (
-            <div className="bg-green-50 border-l-4 border-green-500 p-4 rounded-lg mb-6">
+            <div className="bg-green-50 border-l-4 border-green-500 p-4 rounded-lg mb-6 dark:bg-green-900/30">
               <div className="flex items-center gap-3">
-                <FaCheckCircle className="text-xl text-green-600" />
-                <p className="text-green-800 font-medium">
+                <FaCheckCircle className="text-xl text-green-600 dark:text-green-400" />
+                <p className="text-green-800 font-medium dark:text-green-200">
                   Tous les projets ont les champs membresUids et adminsUids ✓
                 </p>
               </div>
@@ -260,14 +260,14 @@ export default function MigrationPage() {
 
           {/* Section Migration Données */}
           {totalToMigrate === 0 ? (
-            <div className="bg-green-50 border-l-4 border-green-500 p-6 rounded-lg">
+            <div className="bg-green-50 border-l-4 border-green-500 p-6 rounded-lg dark:bg-green-900/30">
               <div className="flex items-center gap-3">
-                <FaCheckCircle className="text-3xl text-green-600" />
+                <FaCheckCircle className="text-3xl text-green-600 dark:text-green-400" />
                 <div>
-                  <h3 className="text-lg font-bold text-green-800">
+                  <h3 className="text-lg font-bold text-green-800 dark:text-green-200">
                     Toutes les données sont déjà migrées !
                   </h3>
-                  <p className="text-green-700 text-sm mt-1">
+                  <p className="text-green-700 text-sm mt-1 dark:text-green-300">
                     Aucune donnée sans projet n'a été trouvée.
                   </p>
                 </div>
@@ -275,14 +275,14 @@ export default function MigrationPage() {
             </div>
           ) : (
             <>
-              <div className="bg-yellow-50 border-l-4 border-yellow-500 p-6 rounded-lg mb-6">
+              <div className="bg-yellow-50 border-l-4 border-yellow-500 p-6 rounded-lg mb-6 dark:bg-yellow-900/30">
                 <div className="flex items-start gap-3">
-                  <FaExclamationTriangle className="text-2xl text-yellow-600 mt-1" />
+                  <FaExclamationTriangle className="text-2xl text-yellow-600 mt-1 dark:text-yellow-400" />
                   <div>
-                    <h3 className="text-lg font-bold text-yellow-800 mb-2">
+                    <h3 className="text-lg font-bold text-yellow-800 mb-2 dark:text-yellow-200">
                       {totalToMigrate} document{totalToMigrate > 1 ? 's' : ''} à migrer
                     </h3>
-                    <ul className="space-y-1 text-yellow-700 text-sm">
+                    <ul className="space-y-1 text-yellow-700 text-sm dark:text-yellow-300">
                       {stats.appartements > 0 && (
                         <li>• {stats.appartements} appartement{stats.appartements > 1 ? 's' : ''}</li>
                       )}
@@ -305,7 +305,7 @@ export default function MigrationPage() {
                   <select
                     value={selectedProjectId}
                     onChange={(e) => setSelectedProjectId(e.target.value)}
-                    className="w-full px-4 py-3 border-2 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none text-gray-900"
+                    className="w-full px-4 py-3 border-2 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none text-gray-900 dark:text-white"
                   >
                     <option value="">-- Choisir un projet --</option>
                     {projets.map((projet) => (
@@ -336,7 +336,7 @@ export default function MigrationPage() {
               </div>
 
               <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/30 rounded-lg">
-                <p className="text-sm text-blue-800">
+                <p className="text-sm text-blue-800 dark:text-blue-200">
                   <strong>💡 Note :</strong> Cette opération est irréversible. Toutes les données sans projet seront associées au projet sélectionné.
                 </p>
               </div>

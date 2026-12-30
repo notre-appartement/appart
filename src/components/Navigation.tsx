@@ -119,8 +119,8 @@ export default function Navigation() {
                 {projectMenuOpen && (
                   <div className="absolute left-0 mt-2 w-64 bg-white dark:bg-gray-800 rounded-lg shadow-xl py-2 z-50 border border-gray-200 dark:border-gray-700">
                     {/* En-tête */}
-                    <div className="px-4 py-2 border-b border-gray-100">
-                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Mes Projets</p>
+                    <div className="px-4 py-2 border-b border-gray-100 dark:border-gray-700">
+                      <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Mes Projets</p>
                     </div>
 
                     {/* Liste des projets */}
@@ -133,12 +133,12 @@ export default function Navigation() {
                             currentProject.id === project.id ? 'bg-blue-50 dark:bg-blue-900/30' : ''
                           }`}
                         >
-                          <FaFolderOpen className={`text-lg ${currentProject.id === project.id ? 'text-blue-600' : 'text-gray-400'}`} />
-                          <span className={`text-sm font-medium truncate flex-1 ${currentProject.id === project.id ? 'text-blue-600' : 'text-gray-700 dark:text-gray-200'}`}>
+                          <FaFolderOpen className={`text-lg ${currentProject.id === project.id ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400'}`} />
+                          <span className={`text-sm font-medium truncate flex-1 ${currentProject.id === project.id ? 'text-blue-600 dark:text-blue-400' : 'text-gray-700 dark:text-gray-200'}`}>
                             {project.nom}
                           </span>
                           {currentProject.id === project.id && (
-                            <FaCheck className="text-blue-600 text-sm" />
+                            <FaCheck className="text-blue-600 text-sm dark:text-blue-400" />
                           )}
                         </button>
                       ))}
@@ -149,7 +149,7 @@ export default function Navigation() {
                       <Link
                         href="/projets"
                         onClick={() => setProjectMenuOpen(false)}
-                        className="flex items-center space-x-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300 hover:text-blue-600"
+                        className="flex items-center space-x-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400"
                       >
                         <FaCog className="text-lg" />
                         <span className="text-sm font-medium">Gérer mes projets</span>
@@ -157,7 +157,7 @@ export default function Navigation() {
                       <Link
                         href="/projets/creer"
                         onClick={() => setProjectMenuOpen(false)}
-                        className="flex items-center space-x-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-green-600 hover:text-green-700"
+                        className="flex items-center space-x-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300"
                       >
                         <FaPlus className="text-lg" />
                         <span className="text-sm font-medium">Créer un projet</span>
@@ -246,19 +246,19 @@ export default function Navigation() {
                   {/* En-tête du menu */}
                   <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700">
                     <p className="text-sm font-semibold text-gray-800 dark:text-white truncate">{displayName}</p>
-                    <p className="text-xs text-gray-500 mt-0.5">Compte utilisateur</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Compte utilisateur</p>
                   </div>
 
                   {/* Options du menu */}
                   <Link
                     href="/profil"
                     onClick={() => setUserMenuOpen(false)}
-                    className="flex items-center space-x-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-gray-700 dark:text-gray-200 hover:text-blue-600"
+                    className="flex items-center space-x-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
                   >
                     <FaWallet className="text-lg" />
                     <div>
                       <p className="text-sm font-medium">Profil & Budget</p>
-                      <p className="text-xs text-gray-500">Gérer mon profil</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">Gérer mon profil</p>
                     </div>
                   </Link>
 
@@ -266,12 +266,12 @@ export default function Navigation() {
                     <Link
                       href="/projets"
                       onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center space-x-3 px-4 py-3 hover:bg-gray-5 dark:hover:bg-gray-700 transition-colors text-gray-700 dark:text-gray-200 hover:text-blue-600 md:hidden"
+                      className="flex items-center space-x-3 px-4 py-3 hover:bg-gray-5 dark:hover:bg-gray-700 transition-colors text-gray-700 dark:text-gray-200 hover:text-blue-600 md:hidden dark:hover:text-blue-400"
                     >
                       <FaFolderOpen className="text-lg" />
                       <div>
                         <p className="text-sm font-medium">Changer de projet</p>
-                        <p className="text-xs text-gray-500">Sélectionner un autre projet</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">Sélectionner un autre projet</p>
                       </div>
                     </Link>
                   )}
@@ -279,7 +279,7 @@ export default function Navigation() {
                   <div className="border-t border-gray-100 dark:border-gray-700 mt-1 pt-1">
                     <button
                       onClick={handleSignOut}
-                      className="w-full flex items-center space-x-3 px-4 py-3 hover:bg-red-50 dark:hover:bg-red-700 transition-colors text-red-600"
+                      className="w-full flex items-center space-x-3 px-4 py-3 hover:bg-red-50 dark:hover:bg-red-700 transition-colors text-red-600 dark:text-red-400"
                     >
                       <FaSignOutAlt className="text-lg" />
                       <div className="text-left">

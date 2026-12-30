@@ -187,7 +187,7 @@ export default function ModifierAppartementPage() {
   if (!currentProject) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center">
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center dark:bg-yellow-900/30 dark:border-yellow-800">
           <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4">Aucun projet actif</h2>
           <p className="text-gray-600 dark:text-gray-300 mb-4">
             Vous devez sélectionner un projet avant de modifier un appartement.
@@ -214,7 +214,7 @@ export default function ModifierAppartementPage() {
         <div className="mb-6">
           <Link
             href={`/appartements/${params.id}`}
-            className="inline-flex items-center text-blue-600 hover:text-blue-800 mb-4"
+            className="inline-flex items-center text-blue-600 hover:text-blue-800 mb-4 dark:text-blue-400 dark:hover:text-blue-200"
           >
             <FaArrowLeft className="mr-2" />
             Retour aux détails
@@ -545,7 +545,7 @@ export default function ModifierAppartementPage() {
               <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4 pb-2 border-b">
                 ⭐ Notes par critères
               </h2>
-              <div className="space-y-4 bg-yellow-50 p-6 rounded-lg">
+              <div className="space-y-4 bg-yellow-50 p-6 rounded-lg dark:bg-yellow-900/30">
                 <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
                   Notez chaque critère de 1 à 5 étoiles pour vous aider à comparer les appartements
                 </p>
@@ -577,11 +577,11 @@ export default function ModifierAppartementPage() {
 
                 {/* Note globale calculée */}
                 {Object.values(notes).some(n => n > 0) && (
-                  <div className="mt-6 pt-4 border-t border-yellow-200">
-                    <div className="flex items-center justify-between bg-yellow-100 p-4 rounded-lg">
+                  <div className="mt-6 pt-4 border-t border-yellow-200 dark:border-yellow-800">
+                    <div className="flex items-center justify-between bg-yellow-100 p-4 rounded-lg dark:bg-yellow-900/40">
                       <span className="font-bold text-lg text-gray-800 dark:text-white">Note globale :</span>
                       <div className="flex items-center space-x-2">
-                        <span className="text-3xl font-bold text-yellow-600">
+                        <span className="text-3xl font-bold text-yellow-600 dark:text-yellow-400">
                           {calculateGlobalNote(notes).toFixed(1)}
                         </span>
                         <span className="text-gray-600 dark:text-gray-300">/5</span>
@@ -603,7 +603,7 @@ export default function ModifierAppartementPage() {
               <div className="grid md:grid-cols-2 gap-6">
                 {/* Avantages */}
                 <div>
-                  <label className="block text-sm font-medium text-green-700 mb-2">
+                  <label className="block text-sm font-medium text-green-700 mb-2 dark:text-green-300">
                     ✅ Points positifs
                   </label>
                   <div className="flex space-x-2 mb-3">
@@ -638,12 +638,12 @@ export default function ModifierAppartementPage() {
                   </div>
                   <ul className="space-y-2">
                     {avantages.map((avantage, index) => (
-                      <li key={index} className="flex items-center justify-between bg-green-50 px-3 py-2 rounded">
-                        <span className="text-sm text-green-800">✓ {avantage}</span>
+                      <li key={index} className="flex items-center justify-between bg-green-50 px-3 py-2 rounded dark:bg-green-900/30">
+                        <span className="text-sm text-green-800 dark:text-green-200">✓ {avantage}</span>
                         <button
                           type="button"
                           onClick={() => setAvantages(avantages.filter((_, i) => i !== index))}
-                          className="text-red-500 hover:text-red-700 text-sm"
+                          className="text-red-500 hover:text-red-700 text-sm dark:hover:text-red-300"
                         >
                           ×
                         </button>
@@ -654,7 +654,7 @@ export default function ModifierAppartementPage() {
 
                 {/* Inconvénients */}
                 <div>
-                  <label className="block text-sm font-medium text-red-700 mb-2">
+                  <label className="block text-sm font-medium text-red-700 mb-2 dark:text-red-300">
                     ❌ Points négatifs
                   </label>
                   <div className="flex space-x-2 mb-3">
@@ -689,12 +689,12 @@ export default function ModifierAppartementPage() {
                   </div>
                   <ul className="space-y-2">
                     {inconvenients.map((inconvenient, index) => (
-                      <li key={index} className="flex items-center justify-between bg-red-50 px-3 py-2 rounded">
-                        <span className="text-sm text-red-800">✗ {inconvenient}</span>
+                      <li key={index} className="flex items-center justify-between bg-red-50 px-3 py-2 rounded dark:bg-red-900/30">
+                        <span className="text-sm text-red-800 dark:text-red-200">✗ {inconvenient}</span>
                         <button
                           type="button"
                           onClick={() => setInconvenients(inconvenients.filter((_, i) => i !== index))}
-                          className="text-red-500 hover:text-red-700 text-sm"
+                          className="text-red-500 hover:text-red-700 text-sm dark:hover:text-red-300"
                         >
                           ×
                         </button>

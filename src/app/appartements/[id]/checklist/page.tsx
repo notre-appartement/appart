@@ -128,7 +128,7 @@ export default function ChecklistPage() {
   if (!currentProject) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center">
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center dark:bg-yellow-900/30 dark:border-yellow-800">
           <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4">Aucun projet actif</h2>
           <p className="text-gray-600 dark:text-gray-300 mb-4">
             Vous devez sélectionner un projet avant d'accéder à une checklist.
@@ -155,7 +155,7 @@ export default function ChecklistPage() {
         <div className="mb-6">
           <Link
             href={`/appartements/${appartement.id}`}
-            className="inline-flex items-center text-blue-600 hover:text-blue-800 mb-4"
+            className="inline-flex items-center text-blue-600 hover:text-blue-800 mb-4 dark:text-blue-400 dark:hover:text-blue-200"
           >
             <FaArrowLeft className="mr-2" />
             Retour aux détails
@@ -168,17 +168,17 @@ export default function ChecklistPage() {
                   📋 Checklist de visite
                 </h1>
                 <p className="text-gray-600 dark:text-gray-300 flex items-center space-x-2">
-                  <FaHome className="text-blue-600" />
+                  <FaHome className="text-blue-600 dark:text-blue-400" />
                   <span>{appartement.titre}</span>
                 </p>
-                <p className="text-sm text-gray-500 mt-1">
+                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
                   {appartement.adresse && `${appartement.adresse}, `}{appartement.ville}
                 </p>
               </div>
 
               {appartement.dateVisite && (
                 <div className="text-right">
-                  <p className="text-sm text-gray-500">Date de visite</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">Date de visite</p>
                   <p className="font-semibold text-gray-800 dark:text-white">
                     {appartement.dateVisite.toLocaleDateString('fr-FR', {
                       weekday: 'long',
@@ -195,8 +195,8 @@ export default function ChecklistPage() {
 
         {/* Instructions */}
         <div className="bg-blue-50 dark:bg-blue-900/30 border-l-4 border-blue-500 rounded-lg p-4 mb-6">
-          <h3 className="font-bold text-blue-900 mb-2">💡 Comment utiliser cette checklist ?</h3>
-          <ul className="text-sm text-blue-800 space-y-1">
+          <h3 className="font-bold text-blue-900 mb-2 dark:text-blue-100">💡 Comment utiliser cette checklist ?</h3>
+          <ul className="text-sm text-blue-800 space-y-1 dark:text-blue-200">
             <li>• Cliquez sur les catégories pour voir tous les points à vérifier</li>
             <li>• Cochez les items au fur et à mesure de votre visite</li>
             <li>• Ajoutez des notes sur chaque point si nécessaire</li>

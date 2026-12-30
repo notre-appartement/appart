@@ -49,7 +49,7 @@ export default function CartePage() {
   if (!currentProject) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center">
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center dark:bg-yellow-900/30 dark:border-yellow-800">
           <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4">Aucun projet actif</h2>
           <p className="text-gray-600 dark:text-gray-300 mb-4">
             Vous devez sélectionner un projet avant de voir la carte.

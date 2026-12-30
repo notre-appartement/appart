@@ -56,6 +56,9 @@
 }
 
 .dark {
+  /* Champs natifs : dates, listes, fichiers, barres de défilement */
+  color-scheme: dark;
+
   --foreground-rgb: 255, 255, 255;
   --background-start-rgb: 17, 24, 39;
   --background-end-rgb: 31, 41, 55;
@@ -187,4 +190,20 @@ body {
   .premium-guard-note {
     color: var(--premium-note);
   }
+}
+
+/* Bulles de la carte : Leaflet impose un fond blanc */
+.dark .leaflet-popup-content-wrapper,
+.dark .leaflet-popup-tip {
+  background: #1f2937;
+  color: #f3f4f6;
+}
+
+/* Fond de carte OpenStreetMap : il n'existe qu'en clair, on inverse donc ses couleurs */
+.dark .leaflet-container {
+  background: #1f2937;
+}
+
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9);
 }

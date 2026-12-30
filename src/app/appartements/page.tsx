@@ -100,9 +100,9 @@ export default function AppartementsPage() {
   if (!currentProject) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center">
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center dark:bg-yellow-900/30 dark:border-yellow-800">
           <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4">Aucun projet actif</h2>
-          <p className="text-gray-600 mb-4">
+          <p className="text-gray-600 mb-4 dark:text-gray-300">
             Vous devez sélectionner un projet avant de voir vos appartements.
           </p>
           <Link
@@ -274,7 +274,7 @@ export default function AppartementsPage() {
                   }`}
                 >
                   {/* Image placeholder */}
-                  <div className="h-48 bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center">
+                  <div className="h-48 bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center dark:from-blue-900/40 dark:to-blue-800/40">
                     {appart.photos && appart.photos.length > 0 ? (
                       <img
                         src={appart.photos[0]}
@@ -294,10 +294,10 @@ export default function AppartementsPage() {
                       </h3>
                       {appart.visite && (
                         <span className={`text-xs px-2 py-1 rounded-full ${
-                          appart.choix === 'bon' ? 'bg-green-100 text-green-700' :
-                          appart.choix === 'moyen' ? 'bg-yellow-100 text-yellow-700' :
-                          appart.choix === 'pas_bon' ? 'bg-red-100 text-red-700' :
-                          'bg-gray-100 text-gray-700'
+                          appart.choix === 'bon' ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' :
+                          appart.choix === 'moyen' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300' :
+                          appart.choix === 'pas_bon' ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300' :
+                          'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200'
                         }`}>
                           {appart.choix === 'bon' ? '✓ Bon' :
                            appart.choix === 'moyen' ? '~ Moyen' :
@@ -319,8 +319,8 @@ export default function AppartementsPage() {
                         {budgetLoyerMax > 0 && (
                           <span className={`ml-2 text-[10px] px-1.5 py-0.5 rounded-full ${
                             (appart.prix + (appart.charges || 0)) <= budgetLoyerMax
-                              ? 'bg-green-100 text-green-700'
-                              : 'bg-red-100 text-red-700'
+                              ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'
+                              : 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
                           }`}>
                             {(appart.prix + (appart.charges || 0)) <= budgetLoyerMax ? 'Budget OK' : 'Hors Budget'}
                           </span>
@@ -371,13 +371,13 @@ export default function AppartementsPage() {
                       </button>
                       <Link
                         href={`/appartements/${appart.id}`}
-                        className="flex-1 bg-blue-50 dark:bg-blue-900/30 text-blue-600 py-2 px-3 rounded hover:bg-blue-100 transition-colors text-center text-sm"
+                        className="flex-1 bg-blue-50 dark:bg-blue-900/30 text-blue-600 py-2 px-3 rounded hover:bg-blue-100 transition-colors text-center text-sm dark:text-blue-400 dark:hover:bg-blue-900/40"
                       >
                         Voir détails
                       </Link>
                       <button
                         onClick={() => handleDelete(appart.id, appart.titre)}
-                        className="text-red-500 hover:text-red-700 p-2"
+                        className="text-red-500 hover:text-red-700 p-2 dark:hover:text-red-300"
                         title="Supprimer"
                       >
                         <FaTrash />

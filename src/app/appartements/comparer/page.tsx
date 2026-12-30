@@ -92,7 +92,7 @@ function ComparaisonContent() {
         <div className="mb-6">
           <Link
             href="/appartements"
-            className="inline-flex items-center text-purple-600 hover:text-purple-800 mb-4"
+            className="inline-flex items-center text-purple-600 hover:text-purple-800 mb-4 dark:text-purple-400 dark:hover:text-purple-200"
           >
             <FaArrowLeft className="mr-2" />
             Retour à la liste
@@ -109,18 +109,18 @@ function ComparaisonContent() {
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="bg-gray-50">
-                <th className="px-6 py-4 text-left text-sm font-bold text-gray-700 dark:text-gray-200 sticky left-0 bg-gray-50 z-10 min-w-[200px]">
+              <tr className="bg-gray-50 dark:bg-gray-700">
+                <th className="px-6 py-4 text-left text-sm font-bold text-gray-700 dark:text-gray-200 sticky left-0 bg-gray-50 z-10 min-w-[200px] dark:bg-gray-700">
                   Critère
                 </th>
                 {appartements.map((appart) => (
                   <th key={appart.id} className="px-6 py-4 text-center min-w-[250px]">
                     <div className="space-y-2">
                       <h3 className="font-bold text-lg text-gray-800 dark:text-white">{appart.titre}</h3>
-                      <p className="text-xs text-gray-500">{appart.ville}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{appart.ville}</p>
                       <Link
                         href={`/appartements/${appart.id}`}
-                        className="text-xs text-blue-600 hover:underline"
+                        className="text-xs text-blue-600 hover:underline dark:text-blue-400"
                       >
                         Voir détails →
                       </Link>
@@ -130,15 +130,15 @@ function ComparaisonContent() {
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-gray-200">
+            <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
               {/* Photo */}
               <tr>
-                <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-200 sticky left-0 bg-white z-10">
+                <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-200 sticky left-0 bg-white z-10 dark:bg-gray-800">
                   📸 Photo
                 </td>
                 {appartements.map((appart) => (
                   <td key={appart.id} className="px-6 py-4">
-                    <div className="aspect-video bg-gray-100 rounded overflow-hidden">
+                    <div className="aspect-video bg-gray-100 rounded overflow-hidden dark:bg-gray-700">
                       {appart.photos && appart.photos.length > 0 ? (
                         <img
                           src={appart.photos[0]}
@@ -156,27 +156,27 @@ function ComparaisonContent() {
               </tr>
 
               {/* Prix */}
-              <tr className="bg-gray-50">
-                <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-200 sticky left-0 bg-gray-50 z-10">
+              <tr className="bg-gray-50 dark:bg-gray-700">
+                <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-200 sticky left-0 bg-gray-50 z-10 dark:bg-gray-700">
                   💰 Prix (loyer + charges)
                 </td>
                 {appartements.map((appart) => {
                   const total = appart.prix + (appart.charges || 0);
                   const isBest = total === getBestValue('prix' as any, false);
                   return (
-                    <td key={appart.id} className={`px-6 py-4 text-center ${isBest ? 'bg-green-100 font-bold' : ''}`}>
-                      <div className="text-xl font-bold text-blue-600">
+                    <td key={appart.id} className={`px-6 py-4 text-center ${isBest ? 'bg-green-100 font-bold dark:bg-green-900/40' : ''}`}>
+                      <div className="text-xl font-bold text-blue-600 dark:text-blue-400">
                         {appart.prix} €
                       </div>
                       {(appart.charges ?? 0) > 0 && (
-                        <div className="text-sm text-gray-500">
+                        <div className="text-sm text-gray-500 dark:text-gray-400">
                           + {appart.charges} € charges
                         </div>
                       )}
                       <div className="text-sm font-semibold text-gray-700 dark:text-gray-200 mt-1">
                         Total: {total} €
                       </div>
-                      {isBest && <div className="text-xs text-green-600 mt-1">✓ Moins cher</div>}
+                      {isBest && <div className="text-xs text-green-600 mt-1 dark:text-green-400">✓ Moins cher</div>}
                     </td>
                   );
                 })}
@@ -184,30 +184,30 @@ function ComparaisonContent() {
 
               {/* Surface */}
               <tr>
-                <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-200 sticky left-0 bg-white z-10">
+                <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-200 sticky left-0 bg-white z-10 dark:bg-gray-800">
                   📐 Surface
                 </td>
                 {appartements.map((appart) => {
                   const isBest = appart.surface === getBestValue('surface');
                   return (
-                    <td key={appart.id} className={`px-6 py-4 text-center ${isBest ? 'bg-green-100 font-bold' : ''}`}>
+                    <td key={appart.id} className={`px-6 py-4 text-center ${isBest ? 'bg-green-100 font-bold dark:bg-green-900/40' : ''}`}>
                       {appart.surface} m²
-                      {isBest && <div className="text-xs text-green-600 mt-1">✓ Plus grand</div>}
+                      {isBest && <div className="text-xs text-green-600 mt-1 dark:text-green-400">✓ Plus grand</div>}
                     </td>
                   );
                 })}
               </tr>
 
               {/* Pièces */}
-              <tr className="bg-gray-50">
-                <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-200 sticky left-0 bg-gray-50 z-10">
+              <tr className="bg-gray-50 dark:bg-gray-700">
+                <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-200 sticky left-0 bg-gray-50 z-10 dark:bg-gray-700">
                   🚪 Pièces
                 </td>
                 {appartements.map((appart) => (
                   <td key={appart.id} className="px-6 py-4 text-center">
                     {appart.pieces} pièces
                     {appart.chambres > 0 && (
-                      <div className="text-sm text-gray-500">dont {appart.chambres} chambres</div>
+                      <div className="text-sm text-gray-500 dark:text-gray-400">dont {appart.chambres} chambres</div>
                     )}
                   </td>
                 ))}
@@ -215,28 +215,28 @@ function ComparaisonContent() {
 
               {/* Étage */}
               <tr>
-                <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-200 sticky left-0 bg-white z-10">
+                <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-200 sticky left-0 bg-white z-10 dark:bg-gray-800">
                   🏢 Étage
                 </td>
                 {appartements.map((appart) => (
                   <td key={appart.id} className="px-6 py-4 text-center">
                     {appart.etage !== undefined ? `Étage ${appart.etage}` : '-'}
                     {appart.ascenseur && (
-                      <div className="text-sm text-green-600">✓ Ascenseur</div>
+                      <div className="text-sm text-green-600 dark:text-green-400">✓ Ascenseur</div>
                     )}
                   </td>
                 ))}
               </tr>
 
               {/* Meublé */}
-              <tr className="bg-gray-50">
-                <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-200 sticky left-0 bg-gray-50 z-10">
+              <tr className="bg-gray-50 dark:bg-gray-700">
+                <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-200 sticky left-0 bg-gray-50 z-10 dark:bg-gray-700">
                   🪑 Meublé
                 </td>
                 {appartements.map((appart) => (
                   <td key={appart.id} className="px-6 py-4 text-center">
                     {appart.meuble ? (
-                      <span className="text-green-600">✓ Oui</span>
+                      <span className="text-green-600 dark:text-green-400">✓ Oui</span>
                     ) : (
                       <span className="text-gray-400">✗ Non</span>
                     )}
@@ -246,16 +246,16 @@ function ComparaisonContent() {
 
               {/* Note globale */}
               <tr>
-                <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-200 sticky left-0 bg-white z-10">
+                <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-200 sticky left-0 bg-white z-10 dark:bg-gray-800">
                   ⭐ Note globale
                 </td>
                 {appartements.map((appart) => {
                   const isBest = appart.noteGlobale === getBestValue('noteGlobale');
                   return (
-                    <td key={appart.id} className={`px-6 py-4 text-center ${isBest ? 'bg-green-100' : ''}`}>
+                    <td key={appart.id} className={`px-6 py-4 text-center ${isBest ? 'bg-green-100 dark:bg-green-900/40' : ''}`}>
                       {appart.noteGlobale ? (
                         <div>
-                          <div className="text-2xl font-bold text-yellow-600">
+                          <div className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
                             {appart.noteGlobale.toFixed(1)}/5
                           </div>
                           <div className="flex justify-center mt-1">
@@ -266,7 +266,7 @@ function ComparaisonContent() {
                               />
                             ))}
                           </div>
-                          {isBest && <div className="text-xs text-green-600 mt-1">✓ Meilleure note</div>}
+                          {isBest && <div className="text-xs text-green-600 mt-1 dark:text-green-400">✓ Meilleure note</div>}
                         </div>
                       ) : (
                         <span className="text-gray-400">Non noté</span>
@@ -287,19 +287,19 @@ function ComparaisonContent() {
                 };
 
                 return (
-                  <tr key={noteKey} className="bg-gray-50">
-                    <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-200 sticky left-0 bg-gray-50 z-10">
+                  <tr key={noteKey} className="bg-gray-50 dark:bg-gray-700">
+                    <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-200 sticky left-0 bg-gray-50 z-10 dark:bg-gray-700">
                       {labels[noteKey]}
                     </td>
                     {appartements.map((appart) => {
                       const note = appart.notes?.[noteKey as keyof typeof appart.notes];
                       const isBest = note === getBestNote(noteKey);
                       return (
-                        <td key={appart.id} className={`px-6 py-4 text-center ${isBest && note ? 'bg-green-100' : ''}`}>
+                        <td key={appart.id} className={`px-6 py-4 text-center ${isBest && note ? 'bg-green-100 dark:bg-green-900/40' : ''}`}>
                           {note ? (
                             <div>
                               <div className="font-semibold">{note}/5</div>
-                              {isBest && <div className="text-xs text-green-600 mt-1">✓ Meilleur</div>}
+                              {isBest && <div className="text-xs text-green-600 mt-1 dark:text-green-400">✓ Meilleur</div>}
                             </div>
                           ) : (
                             <span className="text-gray-400">-</span>
@@ -313,7 +313,7 @@ function ComparaisonContent() {
 
               {/* Évaluation */}
               <tr>
-                <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-200 sticky left-0 bg-white z-10">
+                <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-200 sticky left-0 bg-white z-10 dark:bg-gray-800">
                   ✅ Évaluation
                 </td>
                 {appartements.map((appart) => (
@@ -321,16 +321,16 @@ function ComparaisonContent() {
                     {appart.visite ? (
                       <div>
                         {appart.choix === 'bon' && (
-                          <span className="text-green-600 font-semibold">✅ Bon</span>
+                          <span className="text-green-600 font-semibold dark:text-green-400">✅ Bon</span>
                         )}
                         {appart.choix === 'moyen' && (
-                          <span className="text-yellow-600 font-semibold">⚠️ Moyen</span>
+                          <span className="text-yellow-600 font-semibold dark:text-yellow-400">⚠️ Moyen</span>
                         )}
                         {appart.choix === 'pas_bon' && (
-                          <span className="text-red-600 font-semibold">❌ Pas bon</span>
+                          <span className="text-red-600 font-semibold dark:text-red-400">❌ Pas bon</span>
                         )}
                         {!appart.choix && (
-                          <span className="text-gray-500">Visité</span>
+                          <span className="text-gray-500 dark:text-gray-400">Visité</span>
                         )}
                       </div>
                     ) : (
@@ -341,8 +341,8 @@ function ComparaisonContent() {
               </tr>
 
               {/* Avantages */}
-              <tr className="bg-gray-50">
-                <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-200 sticky left-0 bg-gray-50 z-10">
+              <tr className="bg-gray-50 dark:bg-gray-700">
+                <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-200 sticky left-0 bg-gray-50 z-10 dark:bg-gray-700">
                   ✅ Points positifs
                 </td>
                 {appartements.map((appart) => (
@@ -365,7 +365,7 @@ function ComparaisonContent() {
 
               {/* Inconvénients */}
               <tr>
-                <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-200 sticky left-0 bg-white z-10">
+                <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-200 sticky left-0 bg-white z-10 dark:bg-gray-800">
                   ❌ Points négatifs
                 </td>
                 {appartements.map((appart) => (
@@ -390,11 +390,11 @@ function ComparaisonContent() {
         </div>
 
         {/* Récapitulatif */}
-        <div className="mt-6 bg-purple-50 border border-purple-200 rounded-lg p-6">
+        <div className="mt-6 bg-purple-50 border border-purple-200 rounded-lg p-6 dark:bg-purple-900/30 dark:border-purple-800">
           <h3 className="text-lg font-bold text-gray-800 dark:text-white mb-4">💡 Récapitulatif</h3>
           <div className="grid md:grid-cols-2 gap-4 text-sm">
             <div>
-              <strong className="text-green-600">✓ Meilleur rapport qualité/prix :</strong>
+              <strong className="text-green-600 dark:text-green-400">✓ Meilleur rapport qualité/prix :</strong>
               <p className="text-gray-700 dark:text-gray-200 ml-4">
                 {appartements.sort((a, b) => {
                   const scoreA = (a.noteGlobale || 0) / ((a.prix + (a.charges || 0)) / 100);
@@ -404,7 +404,7 @@ function ComparaisonContent() {
               </p>
             </div>
             <div>
-              <strong className="text-green-600">✓ Mieux noté :</strong>
+              <strong className="text-green-600 dark:text-green-400">✓ Mieux noté :</strong>
               <p className="text-gray-700 dark:text-gray-200 ml-4">
                 {appartements.sort((a, b) => (b.noteGlobale || 0) - (a.noteGlobale || 0))[0]?.titre || 'N/A'}
               </p>

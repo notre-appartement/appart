@@ -42,11 +42,11 @@ export default function RejoindreProjetPage() {
 
   return (
     <AuthGuard>
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-100 p-4 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-100 p-4 flex items-center justify-center dark:from-purple-900/30 dark:to-pink-900/40">
         <div className="max-w-md w-full">
           <Link
             href="/projets"
-            className="inline-flex items-center text-purple-600 hover:text-purple-800 mb-6 font-medium"
+            className="inline-flex items-center text-purple-600 hover:text-purple-800 mb-6 font-medium dark:text-purple-400 dark:hover:text-purple-200"
           >
             <FaArrowLeft className="mr-2" />
             Retour aux projets
@@ -54,8 +54,8 @@ export default function RejoindreProjetPage() {
 
           <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8">
             <div className="text-center mb-8">
-              <div className="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <FaUserPlus className="text-4xl text-purple-600" />
+              <div className="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4 dark:bg-purple-900/40">
+                <FaUserPlus className="text-4xl text-purple-600 dark:text-purple-400" />
               </div>
               <h1 className="text-3xl font-bold text-gray-800 dark:text-white mb-2">
                 Rejoindre un Projet
@@ -66,7 +66,7 @@ export default function RejoindreProjetPage() {
             </div>
 
             {error && (
-              <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 rounded text-red-700">
+              <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 rounded text-red-700 dark:bg-red-900/30 dark:text-red-300">
                 {error}
               </div>
             )}
@@ -83,13 +83,13 @@ export default function RejoindreProjetPage() {
                     setInviteCode(e.target.value.toUpperCase());
                     setError(null);
                   }}
-                  className="w-full px-4 py-3 border-2 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none text-gray-900 text-center text-2xl font-mono tracking-widest uppercase"
+                  className="w-full px-4 py-3 border-2 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none text-gray-900 text-center text-2xl font-mono tracking-widest uppercase dark:text-white"
                   placeholder="XXXX-XXXX"
                   maxLength={8}
                   required
                   autoFocus
                 />
-                <p className="text-xs text-gray-500 mt-2 text-center">
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 text-center">
                   Le code est composé de 8 lettres et chiffres
                 </p>
               </div>
@@ -113,8 +113,8 @@ export default function RejoindreProjetPage() {
               </button>
             </form>
 
-            <div className="mt-8 p-4 bg-purple-50 rounded-lg">
-              <p className="text-sm text-purple-800">
+            <div className="mt-8 p-4 bg-purple-50 rounded-lg dark:bg-purple-900/30">
+              <p className="text-sm text-purple-800 dark:text-purple-200">
                 <strong>💡 Astuce :</strong> Demandez le code d'invitation à la personne qui a créé le projet. Vous le trouverez dans les paramètres du projet.
               </p>
             </div>

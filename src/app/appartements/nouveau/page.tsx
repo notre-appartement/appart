@@ -189,7 +189,7 @@ export default function NouvelAppartementPage() {
   if (!currentProject) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center">
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center dark:bg-yellow-900/30 dark:border-yellow-800">
           <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4">Aucun projet actif</h2>
           <p className="text-gray-600 dark:text-gray-300 mb-4">
             Vous devez sélectionner un projet avant d'ajouter un appartement.
@@ -210,7 +210,7 @@ export default function NouvelAppartementPage() {
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-2xl mx-auto">
-          <div className="bg-gradient-to-br from-yellow-50 to-orange-50 border-2 border-orange-300 rounded-2xl p-12 text-center shadow-xl">
+          <div className="bg-gradient-to-br from-yellow-50 to-orange-50 border-2 border-orange-300 rounded-2xl p-12 text-center shadow-xl dark:from-yellow-900/30 dark:to-orange-900/30 dark:border-orange-800">
             {/* Icône */}
             <div className="inline-flex items-center justify-center w-24 h-24 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full mb-6 shadow-xl relative">
               <FaCrown className="text-5xl text-white" />
@@ -251,11 +251,11 @@ export default function NouvelAppartementPage() {
             </div>
 
             {/* Avantages */}
-            <div className="mt-8 pt-8 border-t border-orange-200">
+            <div className="mt-8 pt-8 border-t border-orange-200 dark:border-orange-800">
               <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
                 💡 Plan actuel du projet : <strong>{planConfig.name}</strong>
               </p>
-              <p className="text-xs text-gray-500 mb-4">
+              <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
                 Si vous ou un autre membre du projet passez à Premium/Pro, tout le projet bénéficie des limites supérieures !
               </p>
               <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
@@ -274,7 +274,7 @@ export default function NouvelAppartementPage() {
               </div>
             </div>
 
-            <MentionEssai className="text-xs text-gray-500 mt-6">
+            <MentionEssai className="text-xs text-gray-500 dark:text-gray-400 mt-6">
               ✨ Essai gratuit de 14 jours • Sans engagement
             </MentionEssai>
           </div>
@@ -290,7 +290,7 @@ export default function NouvelAppartementPage() {
         <div className="mb-6">
           <Link
             href="/appartements"
-            className="inline-flex items-center text-blue-600 hover:text-blue-800 mb-4"
+            className="inline-flex items-center text-blue-600 hover:text-blue-800 mb-4 dark:text-blue-400 dark:hover:text-blue-200"
           >
             <FaArrowLeft className="mr-2" />
             Retour aux appartements
@@ -563,7 +563,7 @@ export default function NouvelAppartementPage() {
                 }}
                 className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
                 Ajoutez des photos de l'appartement (max 10 photos, 5MB chacune)
               </p>
 
@@ -600,7 +600,7 @@ export default function NouvelAppartementPage() {
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-4">
                   {imageUrls.map((url, index) => (
                     <div key={index} className="relative group">
-                      <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden">
+                      <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden dark:bg-gray-700">
                         <img
                           src={url}
                           alt={`Preview ${index + 1}`}
@@ -715,7 +715,7 @@ export default function NouvelAppartementPage() {
               <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4 pb-2 border-b">
                 ⭐ Notes par critères
               </h2>
-              <div className="space-y-4 bg-yellow-50 p-6 rounded-lg">
+              <div className="space-y-4 bg-yellow-50 p-6 rounded-lg dark:bg-yellow-900/30">
                 <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
                   Notez chaque critère de 1 à 5 étoiles pour vous aider à comparer les appartements
                 </p>
@@ -747,11 +747,11 @@ export default function NouvelAppartementPage() {
 
                 {/* Note globale calculée */}
                 {Object.values(notes).some(n => n > 0) && (
-                  <div className="mt-6 pt-4 border-t border-yellow-200">
-                    <div className="flex items-center justify-between bg-yellow-100 p-4 rounded-lg">
+                  <div className="mt-6 pt-4 border-t border-yellow-200 dark:border-yellow-800">
+                    <div className="flex items-center justify-between bg-yellow-100 p-4 rounded-lg dark:bg-yellow-900/40">
                       <span className="font-bold text-lg text-gray-800 dark:text-white">Note globale :</span>
                       <div className="flex items-center space-x-2">
-                        <span className="text-3xl font-bold text-yellow-600">
+                        <span className="text-3xl font-bold text-yellow-600 dark:text-yellow-400">
                           {calculateGlobalNote(notes).toFixed(1)}
                         </span>
                         <span className="text-gray-600 dark:text-gray-300">/5</span>
@@ -773,7 +773,7 @@ export default function NouvelAppartementPage() {
               <div className="grid md:grid-cols-2 gap-6">
                 {/* Avantages */}
                 <div>
-                  <label className="block text-sm font-medium text-green-700 mb-2">
+                  <label className="block text-sm font-medium text-green-700 mb-2 dark:text-green-300">
                     ✅ Points positifs
                   </label>
                   <div className="flex space-x-2 mb-3">
@@ -808,12 +808,12 @@ export default function NouvelAppartementPage() {
                   </div>
                   <ul className="space-y-2">
                     {avantages.map((avantage, index) => (
-                      <li key={index} className="flex items-center justify-between bg-green-50 px-3 py-2 rounded">
-                        <span className="text-sm text-green-800">✓ {avantage}</span>
+                      <li key={index} className="flex items-center justify-between bg-green-50 px-3 py-2 rounded dark:bg-green-900/30">
+                        <span className="text-sm text-green-800 dark:text-green-200">✓ {avantage}</span>
                         <button
                           type="button"
                           onClick={() => setAvantages(avantages.filter((_, i) => i !== index))}
-                          className="text-red-500 hover:text-red-700 text-sm"
+                          className="text-red-500 hover:text-red-700 text-sm dark:hover:text-red-300"
                         >
                           ×
                         </button>
@@ -824,7 +824,7 @@ export default function NouvelAppartementPage() {
 
                 {/* Inconvénients */}
                 <div>
-                  <label className="block text-sm font-medium text-red-700 mb-2">
+                  <label className="block text-sm font-medium text-red-700 mb-2 dark:text-red-300">
                     ❌ Points négatifs
                   </label>
                   <div className="flex space-x-2 mb-3">
@@ -859,12 +859,12 @@ export default function NouvelAppartementPage() {
                   </div>
                   <ul className="space-y-2">
                     {inconvenients.map((inconvenient, index) => (
-                      <li key={index} className="flex items-center justify-between bg-red-50 px-3 py-2 rounded">
-                        <span className="text-sm text-red-800">✗ {inconvenient}</span>
+                      <li key={index} className="flex items-center justify-between bg-red-50 px-3 py-2 rounded dark:bg-red-900/30">
+                        <span className="text-sm text-red-800 dark:text-red-200">✗ {inconvenient}</span>
                         <button
                           type="button"
                           onClick={() => setInconvenients(inconvenients.filter((_, i) => i !== index))}
-                          className="text-red-500 hover:text-red-700 text-sm"
+                          className="text-red-500 hover:text-red-700 text-sm dark:hover:text-red-300"
                         >
                           ×
                         </button>

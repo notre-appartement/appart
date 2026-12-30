@@ -9,12 +9,13 @@ import { AnimatedList, AnimatedListItem, AnimatedPage } from '@/components/Anima
 import { useConfirmDialog } from '@/hooks/useConfirmDialog';
 import toast from 'react-hot-toast';
 
+// Classes écrites en entier : Tailwind ne génère pas celles construites par morceaux
 const typeConfig = {
-  travail: { icon: FaBriefcase, color: 'blue', label: 'Travail' },
-  famille: { icon: FaUsers, color: 'pink', label: 'Famille' },
-  loisirs: { icon: FaHome, color: 'purple', label: 'Loisirs' },
-  commerces: { icon: FaShoppingCart, color: 'green', label: 'Commerces' },
-  autre: { icon: FaMapMarkerAlt, color: 'gray', label: 'Autre' },
+  travail: { icon: FaBriefcase, fond: 'bg-blue-100 dark:bg-blue-900/40', texte: 'text-blue-700 dark:text-blue-300', label: 'Travail' },
+  famille: { icon: FaUsers, fond: 'bg-pink-100 dark:bg-pink-900/40', texte: 'text-pink-700 dark:text-pink-300', label: 'Famille' },
+  loisirs: { icon: FaHome, fond: 'bg-purple-100 dark:bg-purple-900/40', texte: 'text-purple-700 dark:text-purple-300', label: 'Loisirs' },
+  commerces: { icon: FaShoppingCart, fond: 'bg-green-100 dark:bg-green-900/40', texte: 'text-green-700 dark:text-green-300', label: 'Commerces' },
+  autre: { icon: FaMapMarkerAlt, fond: 'bg-gray-100 dark:bg-gray-700', texte: 'text-gray-700 dark:text-gray-200', label: 'Autre' },
 };
 
 export default function EmplacementsPage() {
@@ -56,7 +57,7 @@ export default function EmplacementsPage() {
   if (!currentProject) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center">
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center dark:bg-yellow-900/30 dark:border-yellow-800">
           <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4">Aucun projet actif</h2>
           <p className="text-gray-600 dark:text-gray-300 mb-4">
             Vous devez sélectionner un projet avant de gérer vos emplacements.
@@ -96,7 +97,7 @@ export default function EmplacementsPage() {
               <p className="text-gray-600 dark:text-gray-300 mt-2">Chargement...</p>
             </div>
           ) : emplacements.length === 0 ? (
-            <div className="text-center text-gray-500 py-12">
+            <div className="text-center text-gray-500 dark:text-gray-400 py-12">
               <FaMapMarkerAlt className="text-6xl mx-auto mb-4 text-gray-300" />
               <p className="text-xl">Aucun emplacement défini pour le moment</p>
               <p className="text-sm mt-2">Ajoutez vos lieux importants (travail, famille, commerces...)</p>
@@ -114,15 +115,15 @@ export default function EmplacementsPage() {
                   >
                     <div className="flex items-start justify-between">
                       <div className="flex items-start space-x-4 flex-1">
-                        <div className={`p-3 bg-${config.color}-100 rounded-lg`}>
-                          <Icon className={`text-2xl text-${config.color}-600`} />
+                        <div className={`p-3 rounded-lg ${config.fond}`}>
+                          <Icon className={`text-2xl ${config.texte}`} />
                         </div>
                         <div className="flex-1">
                           <div className="flex items-center space-x-2 mb-2">
                             <h3 className="text-lg font-bold text-gray-800 dark:text-white">
                               {emplacement.nom}
                             </h3>
-                            <span className={`text-xs px-2 py-1 rounded-full bg-${config.color}-100 text-${config.color}-700`}>
+                            <span className={`text-xs px-2 py-1 rounded-full ${config.fond} ${config.texte}`}>
                               {config.label}
                             </span>
                           </div>
@@ -131,7 +132,7 @@ export default function EmplacementsPage() {
                             {emplacement.adresse}
                           </p>
                           {emplacement.description && (
-                            <p className="text-sm text-gray-500 italic">
+                            <p className="text-sm text-gray-500 dark:text-gray-400 italic">
                               {emplacement.description}
                             </p>
                           )}
@@ -143,14 +144,14 @@ export default function EmplacementsPage() {
                       <div className="flex space-x-2 ml-4">
                         <Link
                           href={`/emplacements/${emplacement.id}/modifier`}
-                          className="text-blue-500 hover:text-blue-700 dark:text-blue-300 p-2"
+                          className="text-blue-500 hover:text-blue-700 dark:text-blue-300 p-2 dark:hover:text-blue-300"
                           title="Modifier"
                         >
                           <FaEdit />
                         </Link>
                         <button
                           onClick={() => handleDelete(emplacement.id, emplacement.nom)}
-                          className="text-red-500 hover:text-red-700 p-2"
+                          className="text-red-500 hover:text-red-700 p-2 dark:hover:text-red-300"
                           title="Supprimer"
                         >
                           <FaTrash />

@@ -370,7 +370,7 @@ function LandingPage() {
           <p className="text-gray-400 mb-4">
             L'application collaborative pour trouver votre appartement idéal
           </p>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             © {new Date().getFullYear()} Notre Appart. Tous droits réservés.
           </p>
         </div>

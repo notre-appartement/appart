@@ -46,7 +46,7 @@ export default function DeleteProjectModal({
       id: 'archive' as DeletionMode,
       title: '📦 Archiver (Recommandé)',
       description: 'Le projet est masqué pour tous ses membres, sans rien supprimer.',
-      color: 'blue',
+      selection: 'border-blue-500 bg-blue-50 dark:bg-blue-900/30',
       details: [
         '✅ Toutes les données sont conservées',
         '✅ Un admin peut le restaurer à tout moment depuis « Mes projets »',
@@ -56,7 +56,7 @@ export default function DeleteProjectModal({
       id: 'anonymize' as DeletionMode,
       title: '📊 Anonymiser les appartements',
       description: 'Les appartements sont conservés sans lien avec vous ni avec le projet.',
-      color: 'green',
+      selection: 'border-green-500 bg-green-50 dark:bg-green-900/30',
       details: [
         '🏠 Adresse, prix et surface conservés',
         '🔒 Données personnelles supprimées',
@@ -67,7 +67,7 @@ export default function DeleteProjectModal({
       id: 'permanent' as DeletionMode,
       title: '🗑️ Supprimer définitivement',
       description: 'Suppression immédiate et irréversible de toutes les données.',
-      color: 'red',
+      selection: 'border-red-500 bg-red-50 dark:bg-red-900/30',
       details: [
         '⚠️ Action irréversible',
         '❌ Aucune récupération possible',
@@ -80,9 +80,9 @@ export default function DeleteProjectModal({
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="bg-red-50 border-b border-red-200 p-6 flex items-center justify-between">
+        <div className="bg-red-50 border-b border-red-200 p-6 flex items-center justify-between dark:bg-red-900/30 dark:border-red-800">
           <div className="flex items-center space-x-3">
-            <FaExclamationTriangle className="text-red-600 text-2xl" />
+            <FaExclamationTriangle className="text-red-600 text-2xl dark:text-red-400" />
             <div>
               <h2 className="text-2xl font-bold text-gray-800 dark:text-white">
                 Supprimer le projet
@@ -94,7 +94,7 @@ export default function DeleteProjectModal({
           </div>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 dark:text-gray-300 transition-colors"
+            className="text-gray-400 hover:text-gray-600 dark:text-gray-300 transition-colors dark:hover:text-gray-300"
           >
             <FaTimes className="text-xl" />
           </button>
@@ -112,8 +112,8 @@ export default function DeleteProjectModal({
               onClick={() => setSelectedMode(mode.id)}
               className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
                 selectedMode === mode.id
-                  ? `border-${mode.color}-500 bg-${mode.color}-50`
-                  : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white'
+                  ? mode.selection
+                  : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 dark:bg-gray-700'
               }`}
             >
               <div className="flex items-start space-x-3">
@@ -132,7 +132,7 @@ export default function DeleteProjectModal({
                   </p>
                   <ul className="space-y-1">
                     {mode.details.map((detail, idx) => (
-                      <li key={idx} className="text-xs text-gray-500">
+                      <li key={idx} className="text-xs text-gray-500 dark:text-gray-400">
                         {detail}
                       </li>
                     ))}
@@ -158,7 +158,7 @@ export default function DeleteProjectModal({
         </div>
 
         {/* Actions */}
-        <div className="bg-gray-50 border-t border-gray-200 dark:border-gray-700 p-6 flex justify-end space-x-3">
+        <div className="bg-gray-50 border-t border-gray-200 dark:border-gray-700 p-6 flex justify-end space-x-3 dark:bg-gray-700">
           <button
             onClick={onClose}
             disabled={loading}

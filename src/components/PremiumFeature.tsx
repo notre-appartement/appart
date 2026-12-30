@@ -56,7 +56,7 @@ export default function PremiumFeature({
       )}
 
       {/* Overlay paywall */}
-      <div className={`${showBlur ? 'absolute inset-0' : ''} flex items-center justify-center bg-gradient-to-br from-yellow-50/95 to-orange-50/95 backdrop-blur-sm rounded-lg py-12 px-6`}>
+      <div className={`${showBlur ? 'absolute inset-0' : ''} flex items-center justify-center bg-gradient-to-br from-yellow-50/95 to-orange-50/95 backdrop-blur-sm rounded-lg py-12 px-6 dark:from-gray-900/95 dark:to-gray-900/95`}>
         <div className="text-center max-w-md">
           {/* Icône */}
           <div className={`inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br ${gradientColors} rounded-full mb-6 shadow-xl`}>
@@ -71,7 +71,7 @@ export default function PremiumFeature({
           {/* Description */}
           <p className="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
             Cette fonctionnalité est disponible avec le plan{' '}
-            <span className={`font-bold ${requiredPlan === 'pro' ? 'text-purple-600' : 'text-orange-600'}`}>
+            <span className={`font-bold ${requiredPlan === 'pro' ? 'text-purple-600 dark:text-purple-400' : 'text-orange-600 dark:text-orange-400'}`}>
               {planName}
             </span>
             {currentPlan === 'free' && ' ou supérieur'}.
@@ -86,7 +86,7 @@ export default function PremiumFeature({
               {currentPlan === 'free' ? `Découvrir ${planName}` : `Passer à ${planName}`}
             </Link>
 
-            <MentionEssai className="text-xs text-gray-500">
+            <MentionEssai className="text-xs text-gray-500 dark:text-gray-400">
               ✨ Essai gratuit de 14 jours • Sans engagement
             </MentionEssai>
           </div>

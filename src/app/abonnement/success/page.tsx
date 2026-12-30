@@ -21,7 +21,7 @@ export default function SuccessPage() {
 
   return (
     <AuthGuard>
-      <div className="min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-purple-50 flex items-center justify-center px-4">
+      <div className="min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-purple-50 flex items-center justify-center px-4 dark:from-green-900/30 dark:via-blue-900/30 dark:to-purple-900/30">
         <div className="max-w-2xl w-full">
           {loading ? (
             // État de chargement
@@ -33,7 +33,7 @@ export default function SuccessPage() {
               <p className="text-gray-600 dark:text-gray-300 mb-2">
                 Nous traitons votre paiement.
               </p>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
                 Veuillez patienter quelques instants.
               </p>
             </div>

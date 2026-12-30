@@ -136,7 +136,7 @@ export default function AbonnementPage() {
               <span className="text-sm text-gray-600 dark:text-gray-300">Plan actuel :</span>
               <span className="font-bold text-gray-800 dark:text-white">{SUBSCRIPTION_PLANS[currentPlan].name}</span>
               {isOnTrial() && (
-                <span className="text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full">
+                <span className="text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full dark:bg-green-900/40 dark:text-green-300">
                   Essai : {trialDaysRemaining()}j restants
                 </span>
               )}
@@ -152,17 +152,17 @@ export default function AbonnementPage() {
 
           {/* Alerte d'annulation */}
           {showCanceledAlert && (
-            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-8 rounded-lg max-w-2xl mx-auto">
+            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-8 rounded-lg max-w-2xl mx-auto dark:bg-yellow-900/30">
               <div className="flex items-start gap-3">
-                <FaTimes className="text-yellow-600 mt-1" />
+                <FaTimes className="text-yellow-600 mt-1 dark:text-yellow-400" />
                 <div className="flex-1">
-                  <h3 className="font-bold text-yellow-800 mb-1">Paiement annulé</h3>
-                  <p className="text-sm text-yellow-700 mb-2">
+                  <h3 className="font-bold text-yellow-800 mb-1 dark:text-yellow-200">Paiement annulé</h3>
+                  <p className="text-sm text-yellow-700 mb-2 dark:text-yellow-300">
                     Vous avez annulé le processus de paiement. Aucun montant n'a été débité.
                   </p>
                   <button
                     onClick={() => setShowCanceledAlert(false)}
-                    className="text-sm text-yellow-800 underline hover:no-underline"
+                    className="text-sm text-yellow-800 underline hover:no-underline dark:text-yellow-200"
                   >
                     Fermer
                   </button>
@@ -258,9 +258,9 @@ export default function AbonnementPage() {
                 disabled={currentPlan === 'premium' || currentPlan === 'pro' || loading !== null}
                 className={`w-full py-4 rounded-lg font-bold transition-all shadow-lg ${
                   currentPlan === 'premium'
-                    ? 'bg-gray-300 text-gray-600 dark:text-gray-300 cursor-not-allowed'
+                    ? 'bg-gray-300 text-gray-600 dark:text-gray-300 cursor-not-allowed dark:bg-gray-600'
                     : currentPlan === 'pro'
-                    ? 'bg-gray-300 text-gray-600 dark:text-gray-300 cursor-not-allowed'
+                    ? 'bg-gray-300 text-gray-600 dark:text-gray-300 cursor-not-allowed dark:bg-gray-600'
                     : 'bg-gradient-to-r from-yellow-500 to-orange-500 text-white hover:from-yellow-600 hover:to-orange-600 hover:shadow-xl transform hover:scale-105'
                 }`}
               >
@@ -310,7 +310,7 @@ export default function AbonnementPage() {
                 disabled={currentPlan === 'pro' || loading !== null}
                 className={`w-full py-4 rounded-lg font-bold transition-all shadow-lg ${
                   currentPlan === 'pro'
-                    ? 'bg-gray-300 text-gray-600 dark:text-gray-300 cursor-not-allowed'
+                    ? 'bg-gray-300 text-gray-600 dark:text-gray-300 cursor-not-allowed dark:bg-gray-600'
                     : 'bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:from-purple-600 hover:to-pink-600 hover:shadow-xl transform hover:scale-105'
                 }`}
               >

@@ -110,7 +110,7 @@ export default function AppartementDetailsPage() {
   if (!currentProject) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center">
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center dark:bg-yellow-900/30 dark:border-yellow-800">
           <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4">Aucun projet actif</h2>
           <p className="text-gray-600 dark:text-gray-300 mb-4">
             Vous devez sélectionner un projet avant de voir les détails d'un appartement.
@@ -137,7 +137,7 @@ export default function AppartementDetailsPage() {
         <div className="mb-6">
           <Link
             href="/appartements"
-            className="inline-flex items-center text-blue-600 hover:text-blue-800 mb-4"
+            className="inline-flex items-center text-blue-600 hover:text-blue-800 mb-4 dark:text-blue-400 dark:hover:text-blue-200"
           >
             <FaArrowLeft className="mr-2" />
             Retour aux appartements
@@ -155,14 +155,14 @@ export default function AppartementDetailsPage() {
             <div className="flex space-x-2">
               <Link
                 href={`/appartements/${appartement.id}/modifier`}
-                className="text-blue-500 hover:text-blue-700 dark:text-blue-300 p-2 border border-blue-500 rounded-lg hover:bg-blue-50 dark:bg-blue-900/30 transition-colors"
+                className="text-blue-500 hover:text-blue-700 dark:text-blue-300 p-2 border border-blue-500 rounded-lg hover:bg-blue-50 dark:bg-blue-900/30 transition-colors dark:hover:text-blue-300 dark:hover:bg-blue-900/30"
                 title="Modifier"
               >
                 <FaEdit />
               </Link>
               <button
                 onClick={handleDelete}
-                className="text-red-500 hover:text-red-700 p-2 border border-red-500 rounded-lg hover:bg-red-50 transition-colors"
+                className="text-red-500 hover:text-red-700 p-2 border border-red-500 rounded-lg hover:bg-red-50 transition-colors dark:hover:text-red-300 dark:hover:bg-red-900/30"
                 title="Supprimer"
               >
                 <FaTrash />
@@ -176,7 +176,7 @@ export default function AppartementDetailsPage() {
           <GaleriePhotos photos={appartement.photos} titre={appartement.titre} />
         ) : (
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl overflow-hidden mb-6">
-            <div className="h-96 bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center">
+            <div className="h-96 bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center dark:from-blue-900/40 dark:to-blue-800/40">
               <FaMapMarkerAlt className="text-9xl text-blue-300" />
             </div>
           </div>
@@ -185,17 +185,17 @@ export default function AppartementDetailsPage() {
         {/* Informations principales */}
         <div className="grid md:grid-cols-3 gap-6 mb-6">
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 text-center">
-            <FaEuroSign className="text-4xl text-blue-600 mx-auto mb-3" />
+            <FaEuroSign className="text-4xl text-blue-600 mx-auto mb-3 dark:text-blue-400" />
             <p className="text-sm text-gray-600 dark:text-gray-300 mb-1">Loyer</p>
             <p className="text-3xl font-bold text-gray-800 dark:text-white">{appartement.prix} €</p>
             {appartement.charges && appartement.charges > 0 && (
-              <p className="text-xs text-gray-500 mt-1">+ {appartement.charges} € de charges</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">+ {appartement.charges} € de charges</p>
             )}
             {budgetLoyerMax > 0 && (
               <div className={`mt-3 inline-block px-3 py-1 rounded-full text-xs font-bold ${
                 (appartement.prix + (appartement.charges || 0)) <= budgetLoyerMax
-                  ? 'bg-green-100 text-green-700'
-                  : 'bg-red-100 text-red-700'
+                  ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'
+                  : 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
               }`}>
                 {(appartement.prix + (appartement.charges || 0)) <= budgetLoyerMax
                   ? '✓ Dans le budget'
@@ -205,17 +205,17 @@ export default function AppartementDetailsPage() {
           </div>
 
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 text-center">
-            <FaRuler className="text-4xl text-green-600 mx-auto mb-3" />
+            <FaRuler className="text-4xl text-green-600 mx-auto mb-3 dark:text-green-400" />
             <p className="text-sm text-gray-600 dark:text-gray-300 mb-1">Surface</p>
             <p className="text-3xl font-bold text-gray-800 dark:text-white">{appartement.surface} m²</p>
           </div>
 
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 text-center">
-            <FaBed className="text-4xl text-purple-600 mx-auto mb-3" />
+            <FaBed className="text-4xl text-purple-600 mx-auto mb-3 dark:text-purple-400" />
             <p className="text-sm text-gray-600 dark:text-gray-300 mb-1">Pièces</p>
             <p className="text-3xl font-bold text-gray-800 dark:text-white">{appartement.pieces}</p>
             {appartement.chambres > 0 && (
-              <p className="text-xs text-gray-500 mt-1">dont {appartement.chambres} chambres</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">dont {appartement.chambres} chambres</p>
             )}
           </div>
         </div>
@@ -224,13 +224,13 @@ export default function AppartementDetailsPage() {
         {(appartement.fraisAgence || appartement.depotGarantie || appartement.assuranceHabitation) && (
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-6">
             <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-4 pb-2 border-b flex items-center gap-2">
-              <FaEuroSign className="text-blue-600" /> Coûts de l'installation
+              <FaEuroSign className="text-blue-600 dark:text-blue-400" /> Coûts de l'installation
             </h2>
             <div className="grid md:grid-cols-3 gap-6">
               {appartement.fraisAgence !== undefined && appartement.fraisAgence > 0 && (
-                <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 dark:bg-gray-700 dark:border-gray-700">
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="p-2 bg-blue-100 rounded-lg text-blue-600">
+                    <div className="p-2 bg-blue-100 rounded-lg text-blue-600 dark:bg-blue-900/40 dark:text-blue-400">
                       <FaBuilding size={20} />
                     </div>
                     <span className="text-sm font-medium text-gray-600 dark:text-gray-300">Frais d'agence</span>
@@ -239,9 +239,9 @@ export default function AppartementDetailsPage() {
                 </div>
               )}
               {appartement.depotGarantie !== undefined && appartement.depotGarantie > 0 && (
-                <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 dark:bg-gray-700 dark:border-gray-700">
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="p-2 bg-green-100 rounded-lg text-green-600">
+                    <div className="p-2 bg-green-100 rounded-lg text-green-600 dark:bg-green-900/40 dark:text-green-400">
                       <FaHandHoldingUsd size={20} />
                     </div>
                     <span className="text-sm font-medium text-gray-600 dark:text-gray-300">Dépôt de garantie</span>
@@ -250,9 +250,9 @@ export default function AppartementDetailsPage() {
                 </div>
               )}
               {appartement.assuranceHabitation !== undefined && appartement.assuranceHabitation > 0 && (
-                <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 dark:bg-gray-700 dark:border-gray-700">
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="p-2 bg-purple-100 rounded-lg text-purple-600">
+                    <div className="p-2 bg-purple-100 rounded-lg text-purple-600 dark:bg-purple-900/40 dark:text-purple-400">
                       <FaShieldAlt size={20} />
                     </div>
                     <span className="text-sm font-medium text-gray-600 dark:text-gray-300">Assurance (an)</span>
@@ -262,11 +262,11 @@ export default function AppartementDetailsPage() {
               )}
             </div>
             <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/30 rounded-xl flex justify-between items-center">
-              <div className="flex items-center gap-3 text-blue-800">
+              <div className="flex items-center gap-3 text-blue-800 dark:text-blue-200">
                 <FaWallet />
                 <span className="font-bold">Total à prévoir pour l'entrée</span>
               </div>
-              <p className="text-2xl font-black text-blue-600">
+              <p className="text-2xl font-black text-blue-600 dark:text-blue-400">
                 {(appartement.fraisAgence || 0) + (appartement.depotGarantie || 0) + (appartement.prix || 0)} €
               </p>
             </div>
@@ -279,10 +279,10 @@ export default function AppartementDetailsPage() {
         {/* Statut de visite */}
         {appartement.visite && (
           <div className={`rounded-lg p-6 mb-6 ${
-            appartement.choix === 'bon' ? 'bg-green-50 border-l-4 border-green-500' :
-            appartement.choix === 'moyen' ? 'bg-yellow-50 border-l-4 border-yellow-500' :
-            appartement.choix === 'pas_bon' ? 'bg-red-50 border-l-4 border-red-500' :
-            'bg-gray-50 border-l-4 border-gray-500'
+            appartement.choix === 'bon' ? 'bg-green-50 border-l-4 border-green-500 dark:bg-green-900/30' :
+            appartement.choix === 'moyen' ? 'bg-yellow-50 border-l-4 border-yellow-500 dark:bg-yellow-900/30' :
+            appartement.choix === 'pas_bon' ? 'bg-red-50 border-l-4 border-red-500 dark:bg-red-900/30' :
+            'bg-gray-50 border-l-4 border-gray-500 dark:bg-gray-700'
           }`}>
             <div className="flex items-center justify-between">
               <div>
@@ -369,10 +369,10 @@ export default function AppartementDetailsPage() {
 
               {appartement.noteGlobale && (
                 <div className="mt-6 pt-4 border-t">
-                  <div className="flex items-center justify-between bg-yellow-50 p-4 rounded-lg">
+                  <div className="flex items-center justify-between bg-yellow-50 p-4 rounded-lg dark:bg-yellow-900/30">
                     <span className="font-bold text-lg text-gray-800 dark:text-white">Note globale</span>
                     <div className="flex items-center space-x-2">
-                      <span className="text-3xl font-bold text-yellow-600">
+                      <span className="text-3xl font-bold text-yellow-600 dark:text-yellow-400">
                         {appartement.noteGlobale.toFixed(1)}
                       </span>
                       <span className="text-gray-600 dark:text-gray-300">/5</span>
@@ -423,7 +423,7 @@ export default function AppartementDetailsPage() {
           <div className="grid md:grid-cols-2 gap-6 mb-6">
             {appartement.avantages && appartement.avantages.length > 0 && (
               <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-                <h3 className="text-xl font-bold text-green-700 mb-4 flex items-center">
+                <h3 className="text-xl font-bold text-green-700 mb-4 flex items-center dark:text-green-300">
                   <FaCheckCircle className="mr-2" />
                   Points positifs
                 </h3>
@@ -440,7 +440,7 @@ export default function AppartementDetailsPage() {
 
             {appartement.inconvenients && appartement.inconvenients.length > 0 && (
               <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-                <h3 className="text-xl font-bold text-red-700 mb-4 flex items-center">
+                <h3 className="text-xl font-bold text-red-700 mb-4 flex items-center dark:text-red-300">
                   <FaTimesCircle className="mr-2" />
                   Points négatifs
                 </h3>
@@ -470,7 +470,7 @@ export default function AppartementDetailsPage() {
                   href={appartement.lienAnnonce}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-600 hover:underline"
+                  className="text-blue-600 hover:underline dark:text-blue-400"
                 >
                   Voir l'annonce originale
                 </a>
@@ -493,7 +493,7 @@ export default function AppartementDetailsPage() {
 
         {/* Checklist de visite */}
          <div className="mb-6">
-			<div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 rounded-lg p-6 text-center">
+			<div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 rounded-lg p-6 text-center dark:border-blue-800">
 				<h3 className="text-xl font-bold text-gray-800 dark:text-white mb-2">📋 Checklist de visite</h3>
 				<p className="text-gray-600 dark:text-gray-300 mb-4">
 					{checklist
@@ -502,10 +502,10 @@ export default function AppartementDetailsPage() {
 				</p>
 				{checklist && (
 					<div className="mb-4">
-						<p className="text-sm text-gray-500 mb-2">
+						<p className="text-sm text-gray-500 dark:text-gray-400 mb-2">
 							Progression : {checklist.items.filter(i => i.checked).length}/{checklist.items.length} items cochés
 						</p>
-						<div className="w-full bg-gray-200 rounded-full h-2 max-w-md mx-auto">
+						<div className="w-full bg-gray-200 rounded-full h-2 max-w-md mx-auto dark:bg-gray-700">
 							<div
 								className="bg-blue-600 h-2 rounded-full transition-all"
 								style={{
@@ -525,7 +525,7 @@ export default function AppartementDetailsPage() {
 		</div>
 
         {/* Métadonnées */}
-        <div className="bg-gray-50 rounded-lg p-4 text-sm text-gray-600 dark:text-gray-300">
+        <div className="bg-gray-50 rounded-lg p-4 text-sm text-gray-600 dark:text-gray-300 dark:bg-gray-700">
           <p>Ajouté par {appartement.createdByName} le {appartement.createdAt.toLocaleDateString()}</p>
           {appartement.updatedAt && appartement.updatedAt.getTime() !== appartement.createdAt.getTime() && (
             <p>Dernière modification : {appartement.updatedAt.toLocaleDateString()}</p>

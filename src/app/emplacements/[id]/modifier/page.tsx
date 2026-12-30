@@ -100,7 +100,7 @@ export default function ModifierEmplacementPage() {
   if (!currentProject) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center">
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center dark:bg-yellow-900/30 dark:border-yellow-800">
           <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4">Aucun projet actif</h2>
           <p className="text-gray-600 dark:text-gray-300 mb-4">
             Vous devez sélectionner un projet avant de modifier un emplacement.
@@ -127,7 +127,7 @@ export default function ModifierEmplacementPage() {
         <div className="mb-6">
           <Link
             href="/emplacements"
-            className="inline-flex items-center text-green-600 hover:text-green-800 mb-4"
+            className="inline-flex items-center text-green-600 hover:text-green-800 mb-4 dark:text-green-400 dark:hover:text-green-200"
           >
             <FaArrowLeft className="mr-2" />
             Retour aux emplacements
@@ -166,7 +166,7 @@ export default function ModifierEmplacementPage() {
                 placeholder="45 Avenue des Champs-Élysées, 75008 Paris"
                 required
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                 💡 Conseil : Copiez l'adresse depuis Google Maps pour plus de précision
               </p>
             </div>
@@ -203,7 +203,7 @@ export default function ModifierEmplacementPage() {
             </div>
 
             <div className="bg-blue-50 dark:bg-blue-900/30 border-l-4 border-blue-500 p-4 rounded">
-              <p className="text-sm text-blue-800">
+              <p className="text-sm text-blue-800 dark:text-blue-200">
                 <strong>💡 À venir :</strong> Géolocalisation automatique et carte interactive pour visualiser l'emplacement
               </p>
             </div>
