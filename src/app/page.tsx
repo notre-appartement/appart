@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useProject } from '@/contexts/ProjectContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { ProchainesVisites } from '@/components/ProchainesVisites';
+import { LiensLegaux } from '@/components/LiensLegaux';
 
 export default function Home() {
   const router = useRouter();
@@ -20,8 +21,13 @@ export default function Home() {
     }
   }, [currentProject, loading, router, user, authLoading]);
 
-  // Si l'utilisateur n'est pas connecté, afficher la landing page
-  if (!authLoading && !user) {
+  // Session terminée : ne plus masquer l'accueil public (voir layout.tsx)
+  useEffect(() => {
+    if (!authLoading && !user) document.documentElement.classList.remove('deja-connecte');
+  }, [authLoading, user]);
+
+  // Sans utilisateur, même en attente de réponse : la page doit être lisible sans JavaScript
+  if (!user) {
     return <LandingPage />;
   }
 
@@ -226,7 +232,7 @@ function LandingPage() {
   ];
 
   return (
-    <div className="min-h-screen">
+    <div className="accueil-public min-h-screen">
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 text-white">
         <div className="container mx-auto px-4 py-20 md:py-32 relative z-10">
@@ -303,7 +309,8 @@ function LandingPage() {
                 </h3>
                 <ul className="space-y-3">
                   {[
-                    'Gestion collaborative des appartements',
+                    'Import d\'une annonce par copier-coller',
+                    'Avis de chacun sur chaque appartement',
                     'Comparaison côte à côte',
                     'Carte interactive avec géolocalisation',
                     'Agenda et checklist de visite',
@@ -328,7 +335,7 @@ function LandingPage() {
                     'Interface intuitive et moderne',
                     'Accessible sur tous vos appareils',
                     'Sécurisé et privé',
-                    'Gratuit et open source',
+                    'Gratuit pour commencer, sans carte bancaire',
                   ].map((item, index) => (
                     <li key={index} className="flex items-start text-gray-700 dark:text-gray-300">
                       <FaCheck className="text-blue-500 dark:text-blue-400 mt-1 mr-3 flex-shrink-0" />
@@ -373,7 +380,8 @@ function LandingPage() {
           <p className="text-gray-400 mb-4">
             L'application collaborative pour trouver votre appartement idéal
           </p>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <LiensLegaux className="mb-4" />
+          <p className="text-sm text-gray-400">
             © {new Date().getFullYear()} Notre Appart. Tous droits réservés.
           </p>
         </div>

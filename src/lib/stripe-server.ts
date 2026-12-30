@@ -45,7 +45,10 @@ export async function enregistrerAbonnement(
 
   const ref = adminDb.collection('profiles').doc(userId);
   await adminDb.runTransaction(async (tx) => {
-    const actuel = (await tx.get(ref)).data()?.subscription?.stripeSubscriptionId;
+    const profil = await tx.get(ref);
+    // Compte supprimé : rien à mettre à jour, et Stripe ne doit pas renvoyer l'événement
+    if (!profil.exists && !remplacer) return;
+    const actuel = profil.data()?.subscription?.stripeSubscriptionId;
     if (actuel && actuel !== subscription.id && !remplacer) return;
 
     tx.update(ref, {

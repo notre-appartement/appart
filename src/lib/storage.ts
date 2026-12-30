@@ -64,6 +64,12 @@ export async function deleteImage(imageUrl: string): Promise<void> {
   }
 }
 
+/** Supprime les photos stockées chez nous. Un échec est ignoré : il ne doit pas bloquer la suite. */
+export async function supprimerPhotos(urls: string[] = []): Promise<void> {
+  const locales = urls.filter(url => url.startsWith('https://firebasestorage.googleapis.com/'));
+  await Promise.allSettled(locales.map(deleteImage));
+}
+
 /**
  * Valider un fichier image
  * @param file - Fichier à valider

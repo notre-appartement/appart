@@ -14,6 +14,7 @@ import {
   Timestamp
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { supprimerPhotos } from '@/lib/storage';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProject } from '@/contexts/ProjectContext';
 import { Appartement } from '@/types';
@@ -141,6 +142,10 @@ export function useAppartements() {
     }
 
     try {
+      const appartement = appartements.find(a => a.id === id);
+      // Tant que l'appartement existe : les règles de Storage le lisent
+      await supprimerPhotos(appartement?.photos);
+
       // Les avis d'abord : leurs règles de suppression lisent l'appartement
       const batch = writeBatch(db);
       if (currentProject) {
@@ -151,6 +156,7 @@ export function useAppartements() {
         ));
         avis.docs.forEach(d => batch.delete(d.ref));
       }
+      if (appartement?.checklistId) batch.delete(doc(db, 'checklists', appartement.checklistId));
       batch.delete(doc(db, 'appartements', id));
       await batch.commit();
     } catch (err: any) {

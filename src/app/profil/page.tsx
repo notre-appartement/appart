@@ -4,6 +4,8 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import MentionEssai from '@/components/MentionEssai';
 import AuthGuard from '@/components/AuthGuard';
+import { SupprimerCompte } from '@/components/SupprimerCompte';
+import { LiensLegaux } from '@/components/LiensLegaux';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubscription } from '@/hooks/useSubscription';
@@ -514,6 +516,9 @@ export default function ProfilPage() {
             </div>
           </div>
         </div>
+
+        <SupprimerCompte />
+        <LiensLegaux className="mt-8 text-gray-700 dark:text-gray-300" />
       </div>
     </AuthGuard>
   );

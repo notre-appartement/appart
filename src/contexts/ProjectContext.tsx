@@ -85,7 +85,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <ProjectContext.Provider value={{ currentProject, setCurrentProject, loading }}>
+    <ProjectContext.Provider value={{ currentProject, setCurrentProject, loading: loading || loadingProjects }}>
       {children}
     </ProjectContext.Provider>
   );

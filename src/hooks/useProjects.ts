@@ -30,9 +30,11 @@ function generateInviteCode(): string {
 
 export function useProjects() {
   const [tousLesProjets, setProjets] = useState<Projet[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [chargePour, setChargePour] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const { user, displayName } = useAuth();
+  const { user, displayName, loading: authLoading } = useAuth();
+  // Une liste vide ne veut rien dire tant que les projets de cette personne ne sont pas arrivés
+  const loading = authLoading || (!!user && chargePour !== user.uid);
 
   // Un projet archivé est masqué partout, sauf dans la liste des archives
   const projets = useMemo(() => tousLesProjets.filter(p => !p.archived), [tousLesProjets]);
@@ -43,7 +45,7 @@ export function useProjects() {
   useEffect(() => {
     if (!user) {
       setProjets([]);
-      setLoading(false);
+      setChargePour(null);
       return;
     }
 
@@ -74,7 +76,7 @@ export function useProjects() {
 
         // Le filtrage est maintenant fait côté serveur via membresUids
         setProjets(allProjetsData);
-        setLoading(false);
+        setChargePour(user.uid);
       },
       (err) => {
         // Ignorer les erreurs "permission-denied" transitoires (causées par React StrictMode en dev)
@@ -82,7 +84,7 @@ export function useProjects() {
           console.error('Erreur lors de la récupération des projets:', err);
           setError(err.message);
         }
-        setLoading(false);
+        setChargePour(user.uid);
       }
     );
 

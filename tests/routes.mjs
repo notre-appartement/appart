@@ -11,6 +11,13 @@ const serveur = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'sta
 
 const attendus = [
   ['GET', '/connexion', 200],
+  ['GET', '/mentions-legales', 200],
+  ['GET', '/confidentialite', 200],
+  ['GET', '/conditions', 200],
+  ['GET', '/robots.txt', 200],
+  ['GET', '/sitemap.xml', 200],
+  ['GET', '/opengraph-image', 200],
+  ['POST', '/api/compte/supprimer', 401],
   ['GET', '/api/projets/abc/synthese', 401],
   ['POST', '/api/projets/abc/quitter', 401],
   ['POST', '/api/projets/rejoindre', 401],

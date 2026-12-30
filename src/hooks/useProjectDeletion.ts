@@ -11,6 +11,7 @@ import {
   serverTimestamp
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { supprimerPhotos } from '@/lib/storage';
 import { useAuth } from '@/contexts/AuthContext';
 
 export type DeletionMode = 'permanent' | 'archive' | 'anonymize';
@@ -63,6 +64,8 @@ export const useProjectDeletion = () => {
 
       // Notes de visite personnelles, à supprimer tant que l'appartement est lié au projet
       await deleteChecklists(snapshot.docs.map(d => d.data().checklistId).filter(Boolean));
+
+      await supprimerPhotos(snapshot.docs.flatMap(d => d.data().photos || []));
 
       const batch = writeBatch(db);
       let count = 0;
@@ -173,6 +176,8 @@ export const useProjectDeletion = () => {
         const appartementsRef = collection(db, 'appartements');
         const appartementsQuery = query(appartementsRef, where('projectId', '==', projectId));
         const appartementsSnapshot = await getDocs(appartementsQuery);
+
+        await supprimerPhotos(appartementsSnapshot.docs.flatMap(d => d.data().photos || []));
 
         // Supprimer les checklists associées
         await deleteChecklists(appartementsSnapshot.docs.map(d => d.data().checklistId).filter(Boolean));

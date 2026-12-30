@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { FaGoogle, FaEnvelope, FaLock, FaHome, FaUser } from 'react-icons/fa';
 import { useAuth } from '@/contexts/AuthContext';
+import { LiensLegaux } from '@/components/LiensLegaux';
 
 type Mode = 'connexion' | 'inscription' | 'oubli';
 
@@ -243,6 +244,10 @@ export default function LoginPage() {
           </p>
         </div>
 
+        <p className="mt-6 mb-2 text-center text-sm text-gray-700 dark:text-gray-300">
+          En créant un compte, vous acceptez nos conditions d&apos;utilisation.
+        </p>
+        <LiensLegaux className="text-gray-700 dark:text-gray-300" />
       </div>
     </div>
   );

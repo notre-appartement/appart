@@ -111,7 +111,9 @@ export default function ParametresProjetPage() {
   const handleLeaveProject = async () => {
     const confirmed = await confirm({
       title: 'Quitter le projet',
-      message: 'Voulez-vous vraiment quitter ce projet ?',
+      message: currentProject.membres.length > 1
+        ? 'Voulez-vous vraiment quitter ce projet ? Vos avis seront effacés.'
+        : 'Vous êtes seul membre : le projet et tous ses appartements seront effacés définitivement. Continuer ?',
       confirmText: 'Quitter',
       cancelText: 'Annuler',
       type: 'warning',
@@ -122,7 +124,7 @@ export default function ParametresProjetPage() {
     if (isAdmin && adminCount === 1 && currentProject.membres.length > 1) {
       const confirmedAgain = await confirm({
         title: 'Attention',
-        message: 'Vous êtes le seul administrateur. Si vous quittez, le projet pourrait devenir impossible à gérer. Continuer ?',
+        message: 'Vous êtes le seul administrateur. Si vous quittez, le membre le plus ancien le deviendra. Continuer ?',
         confirmText: 'Continuer',
         cancelText: 'Annuler',
         type: 'danger',

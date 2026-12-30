@@ -3,10 +3,14 @@
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import LoginPage from './LoginPage';
+import { PAGES_PUBLIQUES } from '@/config/site';
 
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const pathname = usePathname();
+
+  // Visible sans compte, et sans attendre : c'est ce que lisent Google et les aperçus de liens
+  if (!user && PAGES_PUBLIQUES.includes(pathname)) return <>{children}</>;
 
   // Afficher un loader pendant la vérification
   if (loading) {
@@ -20,15 +24,8 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Si pas connecté
-  if (!user) {
-    // Sur la page d'accueil et la page de connexion, laisser passer
-    if (pathname === '/' || pathname === '/connexion') {
-      return <>{children}</>;
-    }
-    // Sur les autres pages, afficher la page de connexion
-    return <LoginPage />;
-  }
+  // Si pas connecté, afficher la page de connexion
+  if (!user) return <LoginPage />;
 
   // Si connecté, afficher le contenu
   return <>{children}</>;
