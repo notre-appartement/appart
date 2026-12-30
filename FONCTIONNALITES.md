@@ -236,6 +236,7 @@
   - [x] Hook `useSubscription` pour vérifier les permissions
   - [x] Hook `useProjectLimits` pour limites basées sur le meilleur plan du projet
   - [x] Page `/abonnement` avec comparaison des plans
+- [x] Rétractation en ligne sous 14 jours, avec remboursement et reçu (email envoyé si `BREVO_API_KEY` est définie)
   - [x] Composant `PremiumFeature` (paywall par section)
   - [x] Composant `PremiumGuard` (paywall page entière)
   - [x] Intégration Stripe (préparée, à activer)

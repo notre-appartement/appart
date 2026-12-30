@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Info, Liste, PageLegale, Section } from '@/components/PageLegale';
 import { EDITEUR_COMPLET } from '@/config/editeur';
+import { emailConfigure } from '@/lib/email-server';
 
 export const metadata: Metadata = {
   title: 'Confidentialité',
@@ -23,7 +24,7 @@ export default function Confidentialite() {
           <li><strong>Votre compte :</strong> adresse email, nom affiché, dates de création et de dernière connexion et, avec Google, l&apos;adresse de votre photo de profil. Votre mot de passe est géré par Firebase : nous ne pouvons pas le lire.</li>
           <li><strong>Votre profil, si vous le remplissez :</strong> prénom, nom, téléphone, salaire mensuel et répartition du budget.</li>
           <li><strong>Vos projets :</strong> membres, envies, lieux importants, appartements, photos, visites, listes de contrôle, notes et avis.</li>
-          <li><strong>Votre abonnement :</strong> formule, dates et numéros de référence. Votre carte bancaire est saisie chez Stripe et ne passe jamais par nous.</li>
+          <li><strong>Votre abonnement :</strong> formule, dates et numéros de référence et, si vous vous rétractez, vos prénom, nom et email. Votre carte bancaire est saisie chez Stripe et ne passe jamais par nous.</li>
           <li><strong>Des journaux techniques :</strong> nos hébergeurs enregistrent les connexions, dont l&apos;adresse IP, pour la sécurité et le dépannage.</li>
         </Liste>
       </Section>
@@ -41,7 +42,8 @@ export default function Confidentialite() {
         <Liste>
           <li><strong>Google Firebase</strong> : base de données en Europe, connexion aux comptes traitée aux États-Unis, photos et import d&apos;annonces.</li>
           <li><strong>Vercel</strong> (États-Unis) : hébergement du site.</li>
-          <li><strong>Stripe</strong> : paiement des abonnements.</li>
+          <li><strong>Stripe</strong> : paiement des abonnements, demandes de rétractation et remboursements.</li>
+          {emailConfigure() && <li><strong>Brevo</strong> (France) : envoi des accusés de réception par email.</li>}
           <li><strong>OpenStreetMap</strong> : votre navigateur lui demande les cartes et lui envoie les adresses à placer dessus. Ce service voit donc votre adresse IP.</li>
         </Liste>
         <p>
@@ -64,7 +66,7 @@ export default function Confidentialite() {
           <li>Vos données sont gardées tant que votre compte existe.</li>
           <li>Vous pouvez supprimer votre compte vous-même, en bas de la page « Profil ». L&apos;effacement est immédiat dans l&apos;application ; les copies de sauvegarde de Google peuvent rester jusqu&apos;à 180 jours.</li>
           <li>Dans les projets partagés, les appartements, les lieux et les envies communes que vous avez ajoutés restent pour les autres membres, sans votre nom.</li>
-          <li>Les factures sont conservées 10 ans, comme la loi le demande.</li>
+          <li>Les factures et les demandes de rétractation sont conservées 10 ans chez Stripe, comme preuve et pour la comptabilité.</li>
           <li>Si l&apos;admin d&apos;un projet choisit de l&apos;« anonymiser » en le supprimant, l&apos;adresse, le prix et la taille des appartements sont gardés pour des statistiques, sans lien avec les membres.</li>
         </Liste>
       </Section>

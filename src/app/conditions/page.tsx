@@ -65,10 +65,18 @@ export default function Conditions() {
 
       <Section titre="Droit de rétractation : 14 jours">
         <p>
-          Vous pouvez changer d&apos;avis sans donner de raison pendant 14 jours après la souscription, en écrivant à{' '}
-          <Info champ="email" />. Il suffit d&apos;indiquer votre nom, l&apos;email de votre compte et la phrase « Je me rétracte de mon
-          abonnement Notre Appart ». Nous vous remboursons sous 14 jours, avec le même moyen de paiement.
-          Aucune somme n&apos;est retenue pour les jours déjà utilisés.
+          Vous pouvez changer d&apos;avis sans donner de raison pendant 14 jours après la souscription. Si le dernier jour
+          tombe un week-end ou un jour férié, le délai va jusqu&apos;au jour ouvrable suivant.
+        </p>
+        <p>
+          Sur la page « Abonnement », utilisez le bouton « Renoncer au contrat ici », puis « Confirmer la rétractation ».
+          L&apos;abonnement s&apos;arrête et le remboursement est lancé aussitôt. Vous pouvez aussi écrire à{' '}
+          <Info champ="email" /> en indiquant votre nom, l&apos;email de votre compte et la phrase « Je me rétracte de mon
+          abonnement Notre Appart ».
+        </p>
+        <p>
+          Nous vous remboursons tout ce que vous avez payé pour cet abonnement sous 14 jours au plus, avec le même moyen de
+          paiement. Aucune somme n&apos;est retenue pour les jours déjà utilisés.
         </p>
       </Section>
 

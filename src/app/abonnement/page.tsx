@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { FaCheck, FaCrown, FaRocket, FaArrowLeft, FaSpinner, FaTimes } from 'react-icons/fa';
 import AuthGuard from '@/components/AuthGuard';
+import { Retractation } from '@/components/Retractation';
 import { useAuth } from '@/contexts/AuthContext';
 import { apiFetch } from '@/lib/api-client';
 import { useSubscription } from '@/hooks/useSubscription';
@@ -170,6 +171,8 @@ export default function AbonnementPage() {
               </div>
             </div>
           )}
+
+          <Retractation />
 
           {/* Grille des plans */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
@@ -338,6 +341,12 @@ export default function AbonnementPage() {
                 <h4 className="font-bold text-gray-800 dark:text-white mb-2">🎁 Comment fonctionne l'essai gratuit ?</h4>
                 <p className="text-gray-600 dark:text-gray-300 text-sm">
                   Votre premier abonnement Premium ou Pro commence par 14 jours d'essai gratuit, une seule fois par compte. Une carte bancaire est demandée à l'inscription, mais rien n'est débité pendant l'essai. Sans résiliation avant la fin des 14 jours, l'abonnement démarre automatiquement.
+                </p>
+              </div>
+              <div>
+                <h4 className="font-bold text-gray-800 dark:text-white mb-2">↩️ Puis-je être remboursé si je change d'avis ?</h4>
+                <p className="text-gray-600 dark:text-gray-300 text-sm">
+                  Oui, pendant 14 jours après la souscription : le bouton « Renoncer au contrat ici », sur cette page, arrête l'abonnement et lance le remboursement complet.
                 </p>
               </div>
               <div>

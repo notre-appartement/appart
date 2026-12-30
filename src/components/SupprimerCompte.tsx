@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
@@ -60,7 +61,11 @@ export function SupprimerCompte() {
               </li>
             )}
             <li>Dans les projets partagés, les appartements et les lieux que vous avez ajoutés restent, sans votre nom.</li>
-            <li>Un abonnement en cours est arrêté tout de suite, sans remboursement automatique.</li>
+            <li>
+              Un abonnement en cours est arrêté tout de suite, sans remboursement automatique. Si vous avez souscrit il y a
+              moins de 14 jours, rétractez-vous d&apos;abord depuis la page{' '}
+              <Link href="/abonnement" className="underline">Abonnement</Link>.
+            </li>
           </ul>
           <div>
             <label htmlFor="confirmer-suppression" className="block text-sm font-medium mb-2">
