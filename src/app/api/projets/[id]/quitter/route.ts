@@ -32,6 +32,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     });
 
     if (!left) return NextResponse.json({ error: 'Projet introuvable' }, { status: 404 });
+
+    // Le départ est fait : un échec ici laisse seulement des avis qui ne s'affichent plus
+    try {
+      const avis = await adminDb.collection('avis').where('projectId', '==', id).where('uid', '==', user.uid).get();
+      await Promise.all(avis.docs.map(d => d.ref.delete()));
+    } catch (error) {
+      console.error('Avis non supprimés après un départ:', error);
+    }
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Erreur pour quitter un projet:', error);

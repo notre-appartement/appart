@@ -10,7 +10,8 @@ import {
   where,
   orderBy,
   Timestamp,
-  getDoc
+  getDoc,
+  getDocs
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { apiFetch } from '@/lib/api-client';
@@ -227,6 +228,18 @@ export function useProjects() {
         adminsUids: newAdminsUids,
         updatedAt: Timestamp.now(),
       });
+
+      // Le retrait est fait : un échec ici laisse seulement des avis qui ne s'affichent plus
+      try {
+        const avis = await getDocs(query(
+          collection(db, 'avis'),
+          where('projectId', '==', projetId),
+          where('uid', '==', membreUid)
+        ));
+        await Promise.all(avis.docs.map(d => deleteDoc(d.ref)));
+      } catch (err) {
+        console.error('Avis du membre retiré non supprimés:', err);
+      }
     } catch (err: any) {
       console.error('Erreur lors de la suppression du membre:', err);
       throw err;

@@ -27,6 +27,7 @@ export const SUBSCRIPTION_PLANS = {
       'Maximum 10 emplacements',
       'Envies illimitées',
       'Agenda des visites',
+      'Avis de chaque membre',
       'Checklist de visite',
       'Carte interactive',
       'Comparaison d\'appartements',

@@ -4,7 +4,8 @@ import {
   collection,
   addDoc,
   updateDoc,
-  deleteDoc,
+  getDocs,
+  writeBatch,
   doc,
   onSnapshot,
   query,
@@ -140,7 +141,18 @@ export function useAppartements() {
     }
 
     try {
-      await deleteDoc(doc(db, 'appartements', id));
+      // Les avis d'abord : leurs règles de suppression lisent l'appartement
+      const batch = writeBatch(db);
+      if (currentProject) {
+        const avis = await getDocs(query(
+          collection(db, 'avis'),
+          where('projectId', '==', currentProject.id),
+          where('appartementId', '==', id)
+        ));
+        avis.docs.forEach(d => batch.delete(d.ref));
+      }
+      batch.delete(doc(db, 'appartements', id));
+      await batch.commit();
     } catch (err: any) {
       console.error('Erreur lors de la suppression de l\'appartement:', err);
       throw err;

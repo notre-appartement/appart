@@ -225,6 +225,54 @@ service cloud.firestore {
 
 
     // ====================
+    // COLLECTION: avis
+    // ====================
+    // Un avis par personne et par appartement : l'identifiant est "appartement_utilisateur"
+    match /avis/{avisId} {
+      function getAppartement(appartementId) {
+        return get(/databases/$(database)/documents/appartements/$(appartementId));
+      }
+
+      function avisValide() {
+        let avis = request.resource.data;
+        return avis.keys().hasOnly(['projectId', 'appartementId', 'uid', 'choix', 'commentaire', 'updatedAt'])
+               && avis.choix in ['oui', 'peut_etre', 'non']
+               && avis.commentaire is string
+               && avis.commentaire.size() <= 500
+               && avis.updatedAt is timestamp;
+      }
+
+      // Lecture : Membres du projet
+      allow read: if isAuthenticated() && isProjectMember(resource.data.projectId);
+
+      // Création : Membre du projet, en son nom, sur un appartement de ce projet
+      allow create: if isAuthenticated()
+                    && request.resource.data.uid == request.auth.uid
+                    && avisId == request.resource.data.appartementId + '_' + request.auth.uid
+                    && avisValide()
+                    && isProjectMember(request.resource.data.projectId)
+                    && getAppartement(request.resource.data.appartementId).data.projectId == request.resource.data.projectId;
+
+      // Mise à jour : Seul l'auteur, tant qu'il est membre
+      // Ne pas modifier : projectId, appartementId, uid
+      allow update: if isOwner(resource.data.uid)
+                    && avisValide()
+                    && request.resource.data.uid == resource.data.uid
+                    && request.resource.data.projectId == resource.data.projectId
+                    && request.resource.data.appartementId == resource.data.appartementId
+                    && isProjectMember(resource.data.projectId);
+
+      // Suppression : Auteur, admin du projet ou créateur de l'appartement
+      // (qui peuvent supprimer l'appartement, donc ses avis)
+      allow delete: if isOwner(resource.data.uid)
+                    || (isAuthenticated()
+                        && (isProjectAdmin(resource.data.projectId)
+                            || (isProjectMember(resource.data.projectId)
+                                && isOwner(getAppartement(resource.data.appartementId).data.createdBy))));
+    }
+
+
+    // ====================
     // BLOQUER TOUT LE RESTE
     // ====================
     match /{document=**} {

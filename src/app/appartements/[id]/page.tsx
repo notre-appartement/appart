@@ -30,6 +30,7 @@ import { useProject } from '@/contexts/ProjectContext';
 import { StarRating } from '@/components/StarRating';
 import { GaleriePhotos } from '@/components/GaleriePhotos';
 import { RendezVousVisite } from '@/components/RendezVousVisite';
+import { AvisMembres } from '@/components/AvisMembres';
 
 export default function AppartementDetailsPage() {
   const params = useParams();
@@ -277,6 +278,8 @@ export default function AppartementDetailsPage() {
             </p>
           </div>
         )}
+
+        <AvisMembres appartementId={appartement.id} />
 
         <RendezVousVisite
           appartement={appartement}

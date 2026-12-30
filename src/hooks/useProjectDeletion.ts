@@ -142,6 +142,14 @@ export const useProjectDeletion = () => {
       const batch = writeBatch(db);
       let totalDeleted = 0;
 
+      // 0. Supprimer les avis, tant que le projet existe : leurs règles le lisent
+      const avis = await getDocs(query(collection(db, 'avis'), where('projectId', '==', projectId)));
+      for (let i = 0; i < avis.docs.length; i += 400) {
+        const lot = writeBatch(db);
+        avis.docs.slice(i, i + 400).forEach(d => lot.delete(d.ref));
+        await lot.commit();
+      }
+
       // 1. Supprimer les envies (toujours - trop personnelles)
       const enviesRef = collection(db, 'envies');
       const enviesQuery = query(enviesRef, where('projectId', '==', projectId));

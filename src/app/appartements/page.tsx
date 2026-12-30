@@ -8,16 +8,37 @@ import { libelleHeure, libelleJour } from '@/lib/visites';
 import { useRouter } from 'next/navigation';
 import { useAppartements } from '@/hooks/useAppartements';
 import { useSharedBudget } from '@/hooks/useSharedBudget';
+import { useAuth } from '@/contexts/AuthContext';
+import { useAvis } from '@/hooks/useAvis';
+import { resumerAvis } from '@/lib/avis';
 import { useProject } from '@/contexts/ProjectContext';
 import { SkeletonList } from '@/components/SkeletonLoader';
 import { AnimatedGrid, AnimatedGridItem, AnimatedPage } from '@/components/AnimatedCard';
 import { useConfirmDialog } from '@/hooks/useConfirmDialog';
+
+function BadgeAvis({ total, oui, peut_etre, non, unanime }: ReturnType<typeof resumerAvis>) {
+  if (total === 0) return null;
+  return (
+    <p
+      className="flex flex-wrap items-center gap-3 text-sm text-gray-700 dark:text-gray-200 mb-3"
+      aria-label={`Avis : ${oui} pour, ${peut_etre} hésitant, ${non} contre`}
+    >
+      {oui > 0 && <span>👍 {oui}</span>}
+      {peut_etre > 0 && <span>🤔 {peut_etre}</span>}
+      {non > 0 && <span>👎 {non}</span>}
+      {unanime && <span className="font-medium text-green-700 dark:text-green-300">💚 Plaît à tous</span>}
+    </p>
+  );
+}
 
 export default function AppartementsPage() {
   const router = useRouter();
   const { appartements, loading: loadingApparts, deleteAppartement } = useAppartements();
   const { budgetLoyerMax, loading: loadingBudget } = useSharedBudget();
   const { currentProject, loading: projectLoading } = useProject();
+  const { user } = useAuth();
+  const { avis } = useAvis();
+  const bilanAvis = (id: string) => resumerAvis(avis, id, currentProject?.membresUids ?? []);
   const { confirm, Dialog } = useConfirmDialog();
   const loading = loadingApparts || loadingBudget || projectLoading;
   const [showFilters, setShowFilters] = useState(false);
@@ -25,6 +46,7 @@ export default function AppartementsPage() {
   const [filters, setFilters] = useState({
     statut: 'tous' as 'tous' | 'visites' | 'a_visiter',
     evaluation: 'tous' as 'tous' | 'bon' | 'moyen' | 'pas_bon',
+    avis: 'tous' as 'tous' | 'unanime' | 'sans_le_mien',
     prixMax: '',
     surfaceMin: '',
   });
@@ -76,6 +98,10 @@ export default function AppartementsPage() {
 
     // Filtre par évaluation
     if (filters.evaluation !== 'tous' && appart.choix !== filters.evaluation) return false;
+
+    // Filtre par avis des membres
+    if (filters.avis === 'unanime' && !bilanAvis(appart.id).unanime) return false;
+    if (filters.avis === 'sans_le_mien' && bilanAvis(appart.id).avis.some(a => a.uid === user?.uid)) return false;
 
     // Filtre par prix max
     if (filters.prixMax && appart.prix > Number(filters.prixMax)) return false;
@@ -168,7 +194,7 @@ export default function AppartementsPage() {
           {/* Filtres */}
           {showFilters && (
             <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 mb-6 border border-gray-200 dark:border-gray-600">
-              <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Statut de visite
@@ -202,6 +228,22 @@ export default function AppartementsPage() {
                 </div>
 
                 <div>
+                  <label htmlFor="filtre-avis" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Avis
+                  </label>
+                  <select
+                    id="filtre-avis"
+                    value={filters.avis}
+                    onChange={(e) => setFilters({ ...filters, avis: e.target.value as any })}
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="tous">Tous</option>
+                    <option value="unanime">💚 Plaît à tous</option>
+                    <option value="sans_le_mien">Sans mon avis</option>
+                  </select>
+                </div>
+
+                <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Prix max (€)
                   </label>
@@ -231,7 +273,7 @@ export default function AppartementsPage() {
               {/* Réinitialiser les filtres */}
               <div className="mt-4 text-right">
                 <button
-                  onClick={() => setFilters({ statut: 'tous', evaluation: 'tous', prixMax: '', surfaceMin: '' })}
+                  onClick={() => setFilters({ statut: 'tous', evaluation: 'tous', avis: 'tous', prixMax: '', surfaceMin: '' })}
                   className="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:text-white dark:hover:text-white underline"
                 >
                   Réinitialiser les filtres
@@ -257,7 +299,7 @@ export default function AppartementsPage() {
               <FaFilter className="text-6xl mx-auto mb-4 text-gray-300 dark:text-gray-600" />
               <p className="text-xl">Aucun appartement ne correspond aux filtres</p>
               <button
-                onClick={() => setFilters({ statut: 'tous', evaluation: 'tous', prixMax: '', surfaceMin: '' })}
+                onClick={() => setFilters({ statut: 'tous', evaluation: 'tous', avis: 'tous', prixMax: '', surfaceMin: '' })}
                 className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 mt-2 underline"
               >
                 Réinitialiser les filtres
@@ -359,6 +401,8 @@ export default function AppartementsPage() {
                         </div>
                       </div>
                     )}
+
+                    <BadgeAvis {...bilanAvis(appart.id)} />
 
                     <div className="text-xs text-gray-400 dark:text-gray-500 mb-3">
                       Ajouté par {appart.createdByName}

@@ -261,8 +261,8 @@
 ### Collaboration
 - [x] Voir qui a ajouté quoi (auteur affiché sur chaque item)
 - [x] Synchronisation temps réel Firebase (modifications visibles instantanément)
-- [ ] Commentaires sur les appartements
-- [ ] Système de "j'aime" / "j'aime pas"
+- [x] Commentaires sur les appartements
+- [x] Système de "j'aime" / "j'aime pas"
 - [ ] Notifications temps réel
 - [ ] Historique des modifications
 

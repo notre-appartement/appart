@@ -7,12 +7,17 @@ import { FaArrowLeft, FaStar, FaEuroSign, FaRuler, FaBed, FaBuilding, FaCheckCir
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Appartement } from '@/types';
+import { useProject } from '@/contexts/ProjectContext';
+import { useAvis } from '@/hooks/useAvis';
+import { CHOIX_AVIS, resumerAvis } from '@/lib/avis';
 
 function ComparaisonContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [appartements, setAppartements] = useState<Appartement[]>([]);
   const [loading, setLoading] = useState(true);
+  const { currentProject } = useProject();
+  const { avis } = useAvis();
 
   useEffect(() => {
     const fetchAppartements = async () => {
@@ -338,6 +343,27 @@ function ComparaisonContent() {
                     )}
                   </td>
                 ))}
+              </tr>
+
+              {/* Avis de chacun */}
+              <tr>
+                <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-200 sticky left-0 bg-white z-10 dark:bg-gray-800">
+                  💬 Avis de chacun
+                </td>
+                {appartements.map((appart) => {
+                  const bilan = resumerAvis(avis, appart.id, currentProject?.membresUids ?? []);
+                  return (
+                    <td key={appart.id} className="px-6 py-4 text-center text-sm text-gray-700 dark:text-gray-200">
+                      {bilan.total === 0 && <span className="text-gray-500 dark:text-gray-400">Aucun avis</span>}
+                      {bilan.avis.map(a => (
+                        <div key={a.id}>
+                          {currentProject?.membres.find(m => m.uid === a.uid)?.name} : {CHOIX_AVIS[a.choix].emoji} {CHOIX_AVIS[a.choix].label}
+                        </div>
+                      ))}
+                      {bilan.unanime && <div className="mt-1 font-medium text-green-700 dark:text-green-300">💚 Plaît à tous</div>}
+                    </td>
+                  );
+                })}
               </tr>
 
               {/* Avantages */}

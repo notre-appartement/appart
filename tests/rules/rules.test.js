@@ -35,6 +35,9 @@ const profil = (uid, subscription) => ({
   uid, email: `${uid}@example.com`, displayName: uid, createdAt: T, updatedAt: T, ...(subscription && { subscription }),
 });
 const checklist = appartementId => ({ appartementId, items: [], notesGenerales: '', createdAt: T, updatedAt: T });
+const avis = (uid, extra = {}) => ({
+  projectId: 'p', appartementId: 'a0', uid, choix: 'oui', commentaire: '', updatedAt: T, ...extra,
+});
 const anonymise = {
   titre: 'Appartement anonymisé', projectId: 'anonymous', createdBy: 'anonymous', anonymized: true, checklistId: null,
 };
@@ -61,6 +64,9 @@ beforeEach(async () => {
     batch.set(doc(db, 'projets/autre'), projetSolo());
     batch.set(doc(db, 'envies/e'), { projectId: 'p', createdBy: 'bob', createdAt: T });
     batch.set(doc(db, 'emplacements/m'), { projectId: 'p', createdBy: 'bob', createdAt: T });
+    batch.set(doc(db, 'avis/a0_alice'), avis('alice'));
+    batch.set(doc(db, 'appartements/b0'), appart('alice'));
+    batch.set(doc(db, 'avis/b0_alice'), avis('alice', { appartementId: 'b0' }));
     indices.forEach((i) => {
       batch.set(doc(db, `appartements/a${i}`), { ...appart(), checklistId: `c${i}` });
       batch.set(doc(db, `checklists/c${i}`), checklist(`a${i}`));
@@ -133,6 +139,51 @@ autorise('lire et modifier une checklist', async () => {
   await getDoc(doc(bob, 'checklists/c0'));
   await updateDoc(doc(bob, 'checklists/c0'), { items: [], updatedAt: serverTimestamp() });
 });
+
+// ---- Avis ----
+const donner = (db, id, data) => setDoc(doc(db, `avis/${id}`), data);
+autorise('donner son avis, puis le changer', async () => {
+  await setDoc(doc(bob, 'avis/a0_bob'), avis('bob'));
+  await setDoc(doc(bob, 'avis/a0_bob'), avis('bob', { choix: 'non', commentaire: 'Trop sombre' }));
+});
+autorise('lister les avis du projet', () => getDocs(query(collection(bob, 'avis'), where('projectId', '==', 'p'))));
+autorise('retirer son avis', () => deleteDoc(doc(alice, 'avis/a0_alice')));
+autorise('supprimer un appartement qu\'on a créé, avec ses avis', async () => {
+  const lies = await getDocs(query(collection(bob, 'avis'), where('projectId', '==', 'p'), where('appartementId', '==', 'a0')));
+  const batch = writeBatch(bob);
+  lies.docs.forEach(d => batch.delete(d.ref));
+  batch.delete(doc(bob, 'appartements/a0'));
+  await batch.commit();
+});
+autorise('un admin supprime tous les avis d\'un projet en un lot', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const batch = writeBatch(ctx.firestore());
+    indices.forEach(i => batch.set(doc(ctx.firestore(), `avis/a${i}_bob`), avis('bob', { appartementId: `a${i}` })));
+    await batch.commit();
+  });
+  const batch = writeBatch(alice);
+  indices.forEach(i => batch.delete(doc(alice, `avis/a${i}_bob`)));
+  await batch.commit();
+});
+autorise('un admin supprime l\'avis d\'un membre retiré', async () => {
+  await env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'avis/a0_carol'), avis('carol')));
+  await deleteDoc(doc(alice, 'avis/a0_carol'));
+});
+refuse('lister les avis sans être membre', () => getDocs(query(collection(eve, 'avis'), where('projectId', '==', 'p'))));
+refuse('donner un avis sans être membre', () => donner(eve, 'a0_eve', avis('eve')));
+refuse('donner un avis au nom d\'un autre', () => donner(bob, 'a0_carol', avis('carol')));
+refuse('modifier l\'avis d\'un autre, même en étant membre', () => updateDoc(doc(bob, 'avis/a0_alice'), { choix: 'non' }));
+refuse('s\'approprier l\'avis d\'un autre', () => donner(bob, 'a0_alice', avis('bob')));
+refuse('donner deux avis sur le même appartement', () => donner(bob, 'autre-id', avis('bob')));
+refuse('rattacher l\'avis à un projet qui n\'est pas celui de l\'appartement', async () => {
+  await deleteDoc(doc(alice, 'avis/a0_alice'));
+  await setDoc(doc(alice, 'avis/a0_alice'), avis('alice', { projectId: 'autre' }));
+});
+refuse('donner un choix inconnu', () => donner(bob, 'a0_bob', avis('bob', { choix: 'super' })));
+refuse('écrire un commentaire trop long', () => donner(bob, 'a0_bob', avis('bob', { commentaire: 'x'.repeat(501) })));
+refuse('ajouter un champ imprévu', () => donner(bob, 'a0_bob', avis('bob', { admin: true })));
+refuse('déplacer son avis vers un autre appartement', () => updateDoc(doc(alice, 'avis/a0_alice'), { appartementId: 'a1' }));
+refuse('supprimer l\'avis d\'un autre sur un appartement qu\'on n\'a pas créé', () => deleteDoc(doc(bob, 'avis/b0_alice')));
 
 // ---- Suppression de projet (mêmes étapes que useProjectDeletion) ----
 async function supprimerChecklists() {

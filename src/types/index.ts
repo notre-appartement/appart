@@ -96,6 +96,19 @@ export interface Appartement {
   updatedAt: Date;
 }
 
+export type ChoixAvis = 'oui' | 'peut_etre' | 'non';
+
+/** Avis personnel d'un membre sur un appartement */
+export interface Avis {
+  id: string;
+  projectId: string;
+  appartementId: string;
+  uid: string;
+  choix: ChoixAvis;
+  commentaire: string;
+  updatedAt: Date;
+}
+
 export interface ChecklistItem {
   id: string;
   categorie: string;
